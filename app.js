@@ -1,4 +1,8 @@
-/* ---- Edit plans and prices here. Nothing else needs to change. ---- */
+/* =============================================================
+   OrvixFlex, app.js
+   Every plan, price and domain lives in DATA and nowhere else.
+   ============================================================= */
+
 const DATA = {
   discord: "https://discord.gg/DyBkPZarz3",
   minecraft: [
@@ -25,22 +29,128 @@ const DATA = {
     [".live", 1040], [".net", 2200], [".io", 5020]
   ]
 };
-/* ------------------------------------------------------------------- */
 
 (function () {
-  var rs = function (n) { return "Rs" + n; };
+  "use strict";
 
+  var doc = document;
+  var root = doc.documentElement;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DIS = DATA.discord;
+  var scrollVal = 0;
+  var STORE = "of.cart.v1";
+
+  function q(s, r) { return (r || doc).querySelector(s); }
+  function qa(s, r) { return Array.prototype.slice.call((r || doc).querySelectorAll(s)); }
+  function rs(n) { return "Rs" + n; }
   function el(tag, cls, text) {
-    var e = document.createElement(tag);
+    var e = doc.createElement(tag);
     if (cls) e.className = cls;
     if (text !== undefined) e.textContent = text;
     return e;
   }
-  function cell(text, cls) { return el("td", cls, text); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function pad(s, n) { s = String(s); return s.length >= n ? s + " " : s + new Array(n - s.length + 1).join(" "); }
+
+  /* ---------------------------------------------------------
+     1. Catalogue: one index every renderer reads from
+     --------------------------------------------------------- */
+  var CAT = {};
+  var ORDER = [];
+
+  DATA.minecraft.forEach(function (p, i) {
+    var id = "mc-" + i;
+    CAT[id] = {
+      id: id, cat: "Minecraft", label: "Minecraft " + p.plan, unit: "/mo",
+      meta: p.ram + " RAM / " + p.cpu + " CPU / " + p.disk + " disk",
+      short: p.ram + " / " + p.cpu + " / " + p.disk,
+      price: p.price, plan: p, index: i
+    };
+    ORDER.push(id);
+  });
+  DATA.vps.forEach(function (p, i) {
+    var id = "vps-" + i;
+    CAT[id] = {
+      id: id, cat: "VPS", label: p.plan, unit: "/mo",
+      meta: p.ram + " RAM / " + p.vcore + " vCore / " + p.storage + " storage / " + p.ipv4 + " IPv4",
+      short: p.ram + " / " + p.vcore + " vCore / " + p.storage,
+      price: p.price, plan: p, index: i
+    };
+    ORDER.push(id);
+  });
+  DATA.domains.forEach(function (d, i) {
+    var id = "dom-" + i;
+    CAT[id] = {
+      id: id, cat: "Domain", label: "Domain " + d[0], unit: "/yr",
+      meta: "Registration, 1 year", short: "1 year",
+      price: d[1], ext: d[0], index: i
+    };
+    ORDER.push(id);
+  });
+
+  /* ---------------------------------------------------------
+     2. Plan cards
+     --------------------------------------------------------- */
+  function specRow(k, v) {
+    var d = el("div");
+    d.appendChild(el("dt", null, k));
+    d.appendChild(el("dd", null, v));
+    return d;
+  }
+
+  function planCard(item, delay) {
+    var card = el("article", "card");
+    card.setAttribute("data-reveal", "");
+    card.style.setProperty("--d", Math.min(delay, 260) + "ms");
+
+    var head = el("div", "card-head");
+    head.appendChild(el("span", "card-idx", ("0" + (item.index + 1)).slice(-2)));
+    head.appendChild(el("span", "card-name", item.cat === "Domain" ? item.ext : item.plan.plan));
+
+    var specs = el("dl", "card-specs");
+    if (item.cat === "Minecraft") {
+      specs.appendChild(specRow("RAM", item.plan.ram));
+      specs.appendChild(specRow("CPU", item.plan.cpu));
+      specs.appendChild(specRow("Disk", item.plan.disk));
+    } else if (item.cat === "VPS") {
+      specs.appendChild(specRow("RAM", item.plan.ram));
+      specs.appendChild(specRow("vCore", String(item.plan.vcore)));
+      specs.appendChild(specRow("Storage", item.plan.storage));
+    } else {
+      specs.appendChild(specRow("Term", "1 year"));
+      specs.appendChild(specRow("Check", "In ticket"));
+    }
+
+    var foot = el("div", "card-foot");
+    var price = el("span", "card-price", rs(item.price));
+    price.appendChild(el("i", null, item.unit));
+    var add = el("button", "add", item.cat === "Domain" ? "Add" : "Add to cart");
+    add.type = "button";
+    add.setAttribute("data-add", item.id);
+    add.setAttribute("aria-label", "Add " + item.label + " to cart");
+    foot.appendChild(price);
+    foot.appendChild(add);
+
+    card.appendChild(head);
+    card.appendChild(specs);
+    card.appendChild(foot);
+    return card;
+  }
+
+  var mcCards = q("#mcCards");
+  DATA.minecraft.forEach(function (p, i) { mcCards.appendChild(planCard(CAT["mc-" + i], i * 40)); });
+  var vpsCards = q("#vpsCards");
+  DATA.vps.forEach(function (p, i) { vpsCards.appendChild(planCard(CAT["vps-" + i], i * 40)); });
+  var domCards = q("#domCards");
+  DATA.domains.forEach(function (d, i) { domCards.appendChild(planCard(CAT["dom-" + i], i * 30)); });
+
+  /* ---------------------------------------------------------
+     3. Spec sheets
+     --------------------------------------------------------- */
   function orderCell(label) {
-    var td = el("td", "order");
-    var a = el("a", "btn", "Order");
-    a.href = DATA.discord;
+    var td = el("td", "ord");
+    var a = el("a", null, "Order");
+    a.href = DIS;
     a.target = "_blank";
     a.rel = "noopener";
     a.setAttribute("aria-label", "Order " + label + " on Discord");
@@ -48,56 +158,577 @@ const DATA = {
     return td;
   }
 
-  var mc = document.querySelector("#mc-table tbody");
-  DATA.minecraft.forEach(function (p) {
+  var mcBody = q("#mcTable tbody");
+  DATA.minecraft.forEach(function (p, i) {
     var tr = el("tr");
-    tr.appendChild(cell(p.plan, "plan"));
-    tr.appendChild(cell(p.ram));
-    tr.appendChild(cell(p.cpu));
-    tr.appendChild(cell(p.disk));
-    tr.appendChild(cell(rs(p.price), "price"));
+    tr.setAttribute("data-reveal", "");
+    tr.style.setProperty("--d", Math.min(i, 10) * 40 + "ms");
+    tr.appendChild(el("td", "plan", p.plan));
+    tr.appendChild(el("td", null, p.ram));
+    tr.appendChild(el("td", null, p.cpu));
+    tr.appendChild(el("td", null, p.disk));
+    tr.appendChild(el("td", "price", rs(p.price)));
     tr.appendChild(orderCell(p.plan));
-    mc.appendChild(tr);
+    mcBody.appendChild(tr);
   });
 
-  var vps = document.querySelector("#vps-table tbody");
-  DATA.vps.forEach(function (p) {
+  var vpsBody = q("#vpsTable tbody");
+  DATA.vps.forEach(function (p, i) {
     var tr = el("tr");
-    tr.appendChild(cell(p.plan, "plan"));
-    tr.appendChild(cell(p.ram));
-    tr.appendChild(cell(String(p.vcore)));
-    var st = cell(p.storage);
-    st.appendChild(el("span", "ip-inline", p.ipv4 + " IPv4")); /* shown on phones only */
+    tr.setAttribute("data-reveal", "");
+    tr.style.setProperty("--d", Math.min(i, 10) * 40 + "ms");
+    tr.appendChild(el("td", "plan", p.plan));
+    tr.appendChild(el("td", null, p.ram));
+    tr.appendChild(el("td", null, String(p.vcore)));
+    var st = el("td", null, p.storage);
+    st.appendChild(el("span", "ip-inline", p.ipv4 + " IPv4"));
     tr.appendChild(st);
-    tr.appendChild(cell(String(p.ipv4), "ip"));
-    tr.appendChild(cell(rs(p.price), "price"));
+    tr.appendChild(el("td", "ip", String(p.ipv4)));
+    tr.appendChild(el("td", "price", rs(p.price)));
     tr.appendChild(orderCell(p.plan));
-    vps.appendChild(tr);
+    vpsBody.appendChild(tr);
   });
 
-  var grid = document.getElementById("dom-grid");
-  var input = document.getElementById("dom-input");
-  var labels = [];
-  DATA.domains.forEach(function (d) {
-    var a = el("a", "dom");
-    a.href = DATA.discord;
-    a.target = "_blank";
-    a.rel = "noopener";
-    var name = el("span", "dname", d[0]);
-    a.appendChild(name);
-    a.appendChild(el("span", "dprice", rs(d[1])));
-    grid.appendChild(a);
-    labels.push({ node: name, ext: d[0] });
+  /* ---------------------------------------------------------
+     4. Domain name prefix
+     --------------------------------------------------------- */
+  var domInput = q("#domInput");
+  var domNames = qa("#domCards .card-name");
+  if (domInput) {
+    domInput.addEventListener("input", function () {
+      var v = domInput.value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+/, "");
+      if (v !== domInput.value) domInput.value = v;
+      domNames.forEach(function (n, i) { n.textContent = v + DATA.domains[i][0]; });
+    });
+  }
+  function domainName() {
+    return domInput ? domInput.value.trim() : "";
+  }
+
+  qa("[data-discord]").forEach(function (a) { a.href = DIS; });
+
+  /* ---------------------------------------------------------
+     5. Cart
+     --------------------------------------------------------- */
+  var cart = [];
+  try {
+    var raw = JSON.parse(localStorage.getItem(STORE) || "[]");
+    if (Array.isArray(raw)) {
+      raw.forEach(function (r) {
+        if (r && CAT[r.id] && r.qty > 0) cart.push({ id: r.id, qty: Math.min(99, r.qty | 0), name: r.name || "" });
+      });
+    }
+  } catch (e) { cart = []; }
+
+  var cartEl = q("#cart");
+  var scrim = q("#scrim");
+  var cartBody = q("#cartBody");
+  var cartCount = q("#cartCount");
+  var cartItems = q("#cartItems");
+  var cartTotal = q("#cartTotal");
+  var cartOpenBtn = q("#cartOpen");
+  var checkoutBtn = q("#cartCheckout");
+  var modal = q("#modal");
+  var promptEl = q("#prompt");
+  var copyState = q("#copyState");
+  var lastFocus = null;
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(cart)); } catch (e) {}
+  }
+  function count() { return cart.reduce(function (n, l) { return n + l.qty; }, 0); }
+  function total() { return cart.reduce(function (n, l) { return n + CAT[l.id].price * l.qty; }, 0); }
+
+  function renderCart() {
+    cartBody.innerHTML = "";
+    if (!cart.length) {
+      var empty = el("div", "cart-empty");
+      empty.appendChild(el("b", null, "Your cart is empty."));
+      empty.appendChild(doc.createTextNode("Add a plan from the Minecraft, VPS or Domains sections."));
+      cartBody.appendChild(empty);
+    }
+    cart.forEach(function (line, i) {
+      var item = CAT[line.id];
+      var row = el("div", "line");
+
+      var name = el("span", "line-name", line.name ? line.name + item.ext : item.label);
+      var meta = el("span", "line-meta", item.meta);
+      var price = el("span", "line-price", rs(item.price * line.qty));
+      price.appendChild(el("i", null, item.unit));
+
+      var ctl = el("span", "line-ctl");
+      var qty = el("span", "qty");
+      var minus = el("button", null, "\u2212");
+      minus.type = "button";
+      minus.setAttribute("aria-label", "One less " + item.label);
+      minus.setAttribute("data-dec", String(i));
+      var num = el("span", null, String(line.qty));
+      var plus = el("button", null, "+");
+      plus.type = "button";
+      plus.setAttribute("aria-label", "One more " + item.label);
+      plus.setAttribute("data-inc", String(i));
+      qty.appendChild(minus); qty.appendChild(num); qty.appendChild(plus);
+
+      var rm = el("button", "line-rm", "Remove");
+      rm.type = "button";
+      rm.setAttribute("data-rm", String(i));
+
+      ctl.appendChild(qty); ctl.appendChild(rm);
+      row.appendChild(name); row.appendChild(price); row.appendChild(meta); row.appendChild(ctl);
+      cartBody.appendChild(row);
+    });
+
+    var n = count(), t = total();
+    cartCount.textContent = String(n);
+    cartItems.textContent = String(n);
+    cartTotal.textContent = rs(t);
+    cartOpenBtn.setAttribute("aria-label", "Open cart, " + n + (n === 1 ? " item" : " items"));
+    checkoutBtn.disabled = n === 0;
+    checkoutBtn.style.opacity = n === 0 ? ".45" : "";
+    save();
+  }
+
+  function addToCart(id, name) {
+    var found = null;
+    for (var i = 0; i < cart.length; i++) if (cart[i].id === id) found = cart[i];
+    if (found) found.qty = Math.min(99, found.qty + 1);
+    else cart.push({ id: id, qty: 1, name: name || "" });
+    renderCart();
+    cartCount.parentNode.classList.add("bump");
+    setTimeout(function () { cartCount.parentNode.classList.remove("bump"); }, 260);
+  }
+
+  doc.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("[data-add],[data-inc],[data-dec],[data-rm]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-add")) {
+      var id = t.getAttribute("data-add");
+      addToCart(id, CAT[id].cat === "Domain" ? domainName() : "");
+      var old = t.textContent;
+      t.textContent = "Added";
+      t.classList.add("done");
+      setTimeout(function () { t.textContent = old; t.classList.remove("done"); }, 1100);
+      return;
+    }
+    if (t.hasAttribute("data-inc")) {
+      cart[+t.getAttribute("data-inc")].qty = Math.min(99, cart[+t.getAttribute("data-inc")].qty + 1);
+    } else if (t.hasAttribute("data-dec")) {
+      var i = +t.getAttribute("data-dec");
+      cart[i].qty -= 1;
+      if (cart[i].qty < 1) cart.splice(i, 1);
+    } else if (t.hasAttribute("data-rm")) {
+      cart.splice(+t.getAttribute("data-rm"), 1);
+    }
+    renderCart();
   });
 
-  input.addEventListener("input", function () {
-    var v = input.value.toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/^-+/, "");
-    var changed = v !== input.value;
-    if (changed) input.value = v;
-    labels.forEach(function (l) { l.node.textContent = (v || "") + l.ext; });
+  function openCart() {
+    lastFocus = doc.activeElement;
+    cartEl.classList.add("open");
+    cartEl.setAttribute("aria-hidden", "false");
+    cartOpenBtn.setAttribute("aria-expanded", "true");
+    scrim.hidden = false;
+    requestAnimationFrame(function () { scrim.classList.add("open"); });
+    doc.body.classList.add("lock");
+    q("#cartClose").focus();
+  }
+  function closeCart() {
+    cartEl.classList.remove("open");
+    cartEl.setAttribute("aria-hidden", "true");
+    cartOpenBtn.setAttribute("aria-expanded", "false");
+    scrim.classList.remove("open");
+    setTimeout(function () { if (!modal.classList.contains("open")) scrim.hidden = true; }, 320);
+    doc.body.classList.remove("lock");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------------------------------------------------------
+     6. Order prompt
+     --------------------------------------------------------- */
+  function buildPrompt() {
+    var d = new Date();
+    var date = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    var rule = "------------------------------------------------------------";
+    var lines = [];
+    lines.push("ORVIXFLEX ORDER");
+    lines.push("Date: " + date);
+    lines.push("");
+    lines.push(rule);
+    lines.push(pad("QTY ITEM", 34) + pad("SPECS", 26) + "PRICE");
+    lines.push(rule);
+    cart.forEach(function (line) {
+      var item = CAT[line.id];
+      var label = (line.name ? line.name + item.ext : item.label) + " (" + item.unit.replace("/", "per ") + ")";
+      lines.push(pad(line.qty + " x " + label, 34) + pad(item.short, 26) + rs(item.price * line.qty));
+    });
+    lines.push(rule);
+    lines.push("Items: " + count());
+    lines.push("Total: " + rs(total()));
+    lines.push(rule);
+    lines.push("");
+    lines.push("Server name:");
+    lines.push("Discord username:");
+    lines.push("Notes:");
+    return lines.join("\n");
+  }
+
+  function openModal() {
+    if (!cart.length) return;
+    promptEl.value = buildPrompt();
+    copyState.textContent = "";
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    scrim.hidden = false;
+    requestAnimationFrame(function () { scrim.classList.add("open"); });
+    doc.body.classList.add("lock");
+    q("#copyBtn").focus();
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    if (!cartEl.classList.contains("open")) {
+      scrim.classList.remove("open");
+      setTimeout(function () { if (!cartEl.classList.contains("open")) scrim.hidden = true; }, 320);
+      doc.body.classList.remove("lock");
+    }
+  }
+
+  function copyPrompt() {
+    var text = promptEl.value;
+    var done = function () {
+      copyState.textContent = "Copied. Now open a ticket and paste it.";
+    };
+    var fallback = function () {
+      promptEl.focus();
+      promptEl.select();
+      var ok = false;
+      try { ok = doc.execCommand("copy"); } catch (e) { ok = false; }
+      copyState.textContent = ok ? "Copied. Now open a ticket and paste it." : "Select the text above and copy it.";
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  cartOpenBtn.addEventListener("click", openCart);
+  q("#cartClose").addEventListener("click", closeCart);
+  q("#openCartSide").addEventListener("click", openCart);
+  checkoutBtn.addEventListener("click", function () { closeCart(); setTimeout(openModal, 180); });
+  q("#modalClose").addEventListener("click", closeModal);
+  q("#copyBtn").addEventListener("click", copyPrompt);
+  scrim.addEventListener("click", function () {
+    if (modal.classList.contains("open")) closeModal();
+    else closeCart();
+  });
+  doc.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (modal.classList.contains("open")) closeModal();
+    else if (cartEl.classList.contains("open")) closeCart();
   });
 
-  document.querySelectorAll("[data-discord]").forEach(function (a) {
-    a.href = DATA.discord;
+  renderCart();
+
+  /* ---------------------------------------------------------
+     7. Reveals
+     --------------------------------------------------------- */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: "0px 0px -5% 0px", threshold: 0.08 }) : null;
+
+  function watch(node) {
+    if (!io || reduce) { node.classList.add("in"); return; }
+    io.observe(node);
+  }
+  qa("[data-reveal]").forEach(watch);
+
+  /* ---------------------------------------------------------
+     8. Header, progress
+     --------------------------------------------------------- */
+  var topBar = q(".top");
+  var pbar = q("#pbar");
+
+  function frame() {
+    var y = window.pageYOffset || root.scrollTop;
+    var h = root.scrollHeight - window.innerHeight;
+    scrollVal = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+    if (pbar) pbar.style.width = (scrollVal * 100).toFixed(2) + "%";
+    if (topBar) topBar.classList.toggle("slim", y > 40);
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; frame(); });
+  }, { passive: true });
+  frame();
+
+  /* ---------------------------------------------------------
+     9. Boot screen
+     --------------------------------------------------------- */
+  var bootEl = q("#boot");
+  var markEl = q("#bootMark");
+  var barEl = q("#bootBar");
+  var pctEl = q("#bootPct");
+  var booted = false;
+
+  function setPct(p) {
+    if (barEl) barEl.style.width = p + "%";
+    if (pctEl) pctEl.textContent = (p < 10 ? "0" : "") + Math.round(p);
+  }
+
+  function endBoot() {
+    if (booted) return;
+    booted = true;
+    setPct(100);
+    root.classList.add("booted");
+    try { sessionStorage.setItem("of.boot", "1"); } catch (e) {}
+    setTimeout(function () {
+      if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+    }, 950);
+  }
+
+  function scramble(node, text, dur) {
+    if (!node) return;
+    var chars = "#/\\=+*|<>01X";
+    var n = text.length;
+    var start = performance.now();
+    (function step() {
+      var t = Math.min(1, (performance.now() - start) / dur);
+      var locked = Math.floor(t * n);
+      var out = "";
+      for (var i = 0; i < n; i++) out += i < locked ? text.charAt(i) : chars.charAt((Math.random() * chars.length) | 0);
+      node.textContent = out;
+      if (t < 1) requestAnimationFrame(step);
+      else node.textContent = text;
+    })();
+  }
+
+  if (root.classList.contains("skip-boot") || reduce) {
+    booted = true;
+    root.classList.add("booted");
+    if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
+  } else {
+    scramble(markEl, "ORVIXFLEX", 620);
+    var p = 0;
+    var ticker = setInterval(function () {
+      p = Math.min(93, p + Math.random() * 10 + 5);
+      setPct(p);
+      if (p >= 93) clearInterval(ticker);
+    }, 70);
+
+    var ready = Promise.all([
+      (doc.fonts && doc.fonts.ready) ? doc.fonts.ready.catch(function () {}) : Promise.resolve(),
+      Promise.race([threeReady, wait(1100)]),
+      wait(780)
+    ]);
+    Promise.race([ready, wait(1750)]).then(function () {
+      clearInterval(ticker);
+      endBoot();
+    });
+    setTimeout(endBoot, 2600);
+  }
+
+  /* ---------------------------------------------------------
+     10. Stage: isometric rack in three.js, SVG if WebGL is out
+     --------------------------------------------------------- */
+  function loadThree() {
+    return import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")
+      .catch(function () { return null; });
+  }
+  var threeReady = loadThree();
+
+  function isoRack() {
+    var host = q("#stageCanvas");
+    if (!host) return;
+    var W = 520, H = 400, cx = W / 2, cy = H / 2 + 40, s = 40;
+    function pt(x, y, z) { return [cx + (x - z) * 0.866 * s, cy + ((x + z) * 0.5 - y) * s]; }
+    function face(points, fill, stroke, sw) {
+      return '<polygon points="' + points.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") +
+        '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>';
+    }
+    var out = [];
+    var Wd = 1.5, Dd = 0.95, h = 0.15, gap = 0.1;
+    for (var i = 0; i < 8; i++) {
+      var y0 = i * (h + gap), y1 = y0 + h;
+      var x0 = -Wd, x1 = Wd, z0 = -Dd, z1 = Dd;
+      var accent = i % 2 === 0;
+      var stroke = accent ? "#e9542b" : "rgba(237,235,230,.30)";
+      out.push(face([pt(x0, y1, z0), pt(x1, y1, z0), pt(x1, y1, z1), pt(x0, y1, z1)], "rgba(237,235,230,.05)", stroke, accent ? 1.2 : 1));
+      out.push(face([pt(x0, y0, z1), pt(x1, y0, z1), pt(x1, y1, z1), pt(x0, y1, z1)], "rgba(237,235,230,.03)", "rgba(237,235,230,.18)", 1));
+      out.push(face([pt(x1, y0, z0), pt(x1, y0, z1), pt(x1, y1, z1), pt(x1, y1, z0)], "rgba(237,235,230,.02)", "rgba(237,235,230,.14)", 1));
+    }
+    var posts = "";
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+      var a = pt(c[0] * (Wd + 0.06), 0, c[1] * (Dd + 0.06));
+      var b = pt(c[0] * (Wd + 0.06), 8 * (h + gap) - gap, c[1] * (Dd + 0.06));
+      posts += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) +
+        '" y2="' + b[1].toFixed(1) + '" stroke="rgba(237,235,230,.22)" stroke-width="1"/>';
+    });
+    host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" role="img" aria-label="Isometric drawing of a server rack"><g>' +
+      posts + out.join("") + "</g></svg>";
+  }
+
+  function initRack(THREE) {
+    var host = q("#stageCanvas");
+    if (!host) return false;
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    } catch (e) { return false; }
+    if (!renderer || !renderer.getContext()) return false;
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+    renderer.setClearColor(0x000000, 0);
+    host.appendChild(renderer.domElement);
+
+    var scene = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
+    cam.position.set(3.5, 2.7, 4.5);
+    cam.lookAt(-0.02, 1.06, 0);
+
+    var group = new THREE.Group();
+    scene.add(group);
+
+    var W = 1.9, H = 0.17, D = 1.15, GAP = 0.115, N = 8;
+    var slabMat = new THREE.MeshStandardMaterial({ color: 0x1b1d23, metalness: 0.4, roughness: 0.5 });
+    var postMat = new THREE.MeshStandardMaterial({ color: 0x24252c, metalness: 0.6, roughness: 0.55 });
+    var edgeMat = new THREE.LineBasicMaterial({ color: 0x9a9791, transparent: true, opacity: 0.4 });
+    var accMat = new THREE.LineBasicMaterial({ color: 0xe9542b, transparent: true, opacity: 0.9 });
+    var ledMat = new THREE.MeshBasicMaterial({ color: 0xe9542b });
+
+    for (var i = 0; i < N; i++) {
+      var y = i * (H + GAP);
+      var geo = new THREE.BoxGeometry(W, H, D);
+      var mesh = new THREE.Mesh(geo, slabMat);
+      mesh.position.y = y + H / 2;
+      group.add(mesh);
+
+      var edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMat);
+      edges.position.copy(mesh.position);
+      group.add(edges);
+
+      var edgeGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-W / 2, H / 2, D / 2),
+        new THREE.Vector3(W / 2, H / 2, D / 2)
+      ]);
+      var accent = new THREE.Line(edgeGeo, accMat);
+      accent.position.copy(mesh.position);
+      group.add(accent);
+
+      if (i % 2 === 0) {
+        var led = new THREE.Mesh(new THREE.BoxGeometry(W * 0.22, 0.016, 0.012), ledMat);
+        led.position.set(-W * 0.32, y + H * 0.5, D / 2 + 0.008);
+        group.add(led);
+      }
+    }
+
+    var total = N * (H + GAP) - GAP;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.05, total, 0.05), postMat);
+      post.position.set(c[0] * (W / 2 + 0.03), total / 2, c[1] * (D / 2 + 0.03));
+      group.add(post);
+    });
+
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x191a20, metalness: 0.5, roughness: 0.6 });
+    var base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, 0.03, D + 0.24), baseMat);
+    base.position.y = -0.015;
+    group.add(base);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
+    var key = new THREE.DirectionalLight(0xffffff, 2.8);
+    key.position.set(5, 9, 7);
+    scene.add(key);
+    var fill = new THREE.DirectionalLight(0xa8b0c4, 0.75);
+    fill.position.set(-4, 2.4, 6);
+    scene.add(fill);
+
+    var baseSpin = -0.5;
+    var curRX = 0, curRY = 0, tRX = 0, tRY = 0;
+    var running = false, raf = 0, clock = 0;
+
+    function resize() {
+      var w = host.clientWidth || 1, h = host.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+    }
+    resize();
+
+    function render() {
+      group.rotation.y = baseSpin + scrollVal * 0.85 + curRY;
+      group.rotation.x = -0.04 + curRX;
+      renderer.render(scene, cam);
+    }
+
+    function loop() {
+      raf = requestAnimationFrame(loop);
+      clock += 0.016;
+      curRX += (tRX - curRX) * 0.055;
+      curRY += (tRY - curRY) * 0.055;
+      group.position.y = Math.sin(clock * 0.5) * 0.03;
+      accMat.opacity = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(clock * 1.6));
+      render();
+    }
+
+    function start() {
+      if (running || reduce) return;
+      running = true;
+      loop();
+    }
+    function stop() {
+      running = false;
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(function () { resize(); if (reduce) render(); }).observe(host);
+    } else {
+      window.addEventListener("resize", function () { resize(); if (reduce) render(); });
+    }
+
+    var stage = q("#stage");
+    if (stage && !reduce) {
+      stage.addEventListener("pointermove", function (e) {
+        var r = stage.getBoundingClientRect();
+        tRY = ((e.clientX - r.left) / r.width - 0.5) * 0.6;
+        tRX = ((e.clientY - r.top) / r.height - 0.5) * 0.15;
+      }, { passive: true });
+      stage.addEventListener("pointerleave", function () { tRX = 0; tRY = 0; });
+    }
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) start(); else stop(); });
+      }, { threshold: 0.01 }).observe(host);
+    }
+
+    doc.addEventListener("visibilitychange", function () {
+      if (doc.hidden) stop();
+      else if (host.getBoundingClientRect().bottom > 0) start();
+    });
+    window.addEventListener("scroll", function () { if (reduce) render(); }, { passive: true });
+
+    render();
+    if (!reduce) start();
+    return true;
+  }
+
+  threeReady.then(function (THREE) {
+    var ok = false;
+    if (THREE) {
+      try { ok = initRack(THREE); } catch (e) { ok = false; }
+    }
+    if (!ok) {
+      isoRack();
+      var tag = q("#stageTag");
+      if (tag) tag.textContent = "2D fallback";
+    }
   });
+
 })();
