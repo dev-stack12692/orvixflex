@@ -519,14 +519,14 @@ const DATA = {
 
     var ready = Promise.all([
       (doc.fonts && doc.fonts.ready) ? doc.fonts.ready.catch(function () {}) : Promise.resolve(),
-      Promise.race([threeReady, wait(1100)]),
-      wait(780)
+      Promise.race([threeReady, wait(700)]),
+      wait(560)
     ]);
-    Promise.race([ready, wait(1750)]).then(function () {
+    Promise.race([ready, wait(900)]).then(function () {
       clearInterval(ticker);
       endBoot();
     });
-    setTimeout(endBoot, 2600);
+    setTimeout(endBoot, 950);
   }
 
   /* ---------------------------------------------------------
@@ -720,11 +720,7 @@ const DATA = {
     if (THREE) {
       try { ok = initRack(THREE); } catch (e) { ok = false; }
     }
-    if (!ok) {
-      isoRack();
-      var tag = q("#stageTag");
-      if (tag) tag.textContent = "2D fallback";
-    }
+    if (!ok) isoRack();
   });
 
 })();
