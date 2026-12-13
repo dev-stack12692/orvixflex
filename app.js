@@ -50,7 +50,8 @@ const DATA = {
     return e;
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function pad(s, n) { s = String(s); return s.length >= n ? s + " " : s + new Array(n - s.length + 1).join(" "); }
+  function padR(s, n) { s = String(s); return s.length >= n ? s : s + new Array(n - s.length + 1).join(" "); }
+  function padL(s, n) { s = String(s); return s.length >= n ? s : new Array(n - s.length + 1).join(" ") + s; }
 
   /* ---------------------------------------------------------
      1. Catalogue: one index every renderer reads from
@@ -348,22 +349,16 @@ const DATA = {
   function buildPrompt() {
     var d = new Date();
     var date = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-    var rule = "------------------------------------------------------------";
-    var lines = [];
-    lines.push("ORVIXFLEX ORDER");
-    lines.push("Date: " + date);
-    lines.push("");
-    lines.push(rule);
-    lines.push(pad("QTY ITEM", 34) + pad("SPECS", 26) + "PRICE");
-    lines.push(rule);
+    var rule = "----------------------------------------";
+    var lines = ["ORVIXFLEX ORDER", "Date: " + date, "", rule];
     cart.forEach(function (line) {
       var item = CAT[line.id];
-      var label = (line.name ? line.name + item.ext : item.label) + " (" + item.unit.replace("/", "per ") + ")";
-      lines.push(pad(line.qty + " x " + label, 34) + pad(item.short, 26) + rs(item.price * line.qty));
+      var name = "x" + line.qty + "  " + (line.name ? line.name + item.ext : item.label);
+      lines.push(padR(name, 30) + padL(rs(item.price * line.qty), 8));
+      lines.push("    " + item.short + (item.cat === "Domain" ? "" : "  per month"));
     });
     lines.push(rule);
-    lines.push("Items: " + count());
-    lines.push("Total: " + rs(total()));
+    lines.push(padR("Items: " + count(), 30) + padL(rs(total()), 8));
     lines.push(rule);
     lines.push("");
     lines.push("Server name:");
