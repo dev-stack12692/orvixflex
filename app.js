@@ -358,7 +358,8 @@ const DATA = {
       lines.push("    " + item.short + (item.cat === "Domain" ? "" : "  per month"));
     });
     lines.push(rule);
-    lines.push(padR("Items: " + count(), 30) + padL(rs(total()), 8));
+    lines.push("Items: " + count());
+    lines.push("Total: " + rs(total()));
     lines.push(rule);
     lines.push("");
     lines.push("Server name:");
