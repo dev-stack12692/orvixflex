@@ -1,92 +1,262 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OrvixFlex: Minecraft and VPS hosting in India</title>
-<meta name="description" content="Minecraft hosting from Rs25 and Intel Platinum VPS from Rs150 per month. Servers in India. Order through Discord.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrvixFlex | Minecraft, VPS and domain shop</title>
+<meta name="description" content="Minecraft hosting from Rs25 a month and Intel Platinum 8269CY VPS from Rs150 a month, on AMD Ryzen 9 hardware in India. Build a cart, copy the order prompt, finish in Discord.">
+<meta name="theme-color" content="#08080a">
+<meta property="og:title" content="OrvixFlex | Minecraft, VPS and domain shop">
+<meta property="og:description" content="Minecraft from Rs25 a month, VPS from Rs150 a month, 13 domain extensions. Servers in India.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308080a'/%3E%3Cpath d='M10 8h7a8 8 0 0 1 0 16h-7z' fill='none' stroke='%23edebe6' stroke-width='2.4'/%3E%3Cpath d='M10 16h9l5 8' fill='none' stroke='%23e9542b' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="styles.css">
+<script>
+(function(){
+  var d=document.documentElement;
+  d.className=d.className.replace('no-js','js');
+  try{ if(sessionStorage.getItem('of.boot')==='1') d.classList.add('skip-boot'); }catch(e){}
+})();
+</script>
 </head>
 <body>
-<header class="bar">
-  <a class="mark" href="#top">OrvixFlex</a>
-  <nav aria-label="Main">
-    <a href="#hosting">Hosting</a>
-    <a href="#domains">Domains</a>
-    <a href="#support">Support</a>
-  </nav>
-  <a class="discord" data-discord href="https://discord.gg/DyBkPZarz3">Discord</a>
+
+<div class="boot" id="boot" aria-hidden="true">
+  <div class="boot-in">
+    <div class="boot-mark" id="bootMark">ORVIXFLEX</div>
+    <div class="boot-rule"><span id="bootBar"></span></div>
+    <div class="boot-meta"><span>INDIA / RACK 01</span><span id="bootPct">00</span></div>
+  </div>
+</div>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <a class="word" href="#top" aria-label="OrvixFlex, back to top">OrvixFlex<i>.</i></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#minecraft">Minecraft</a>
+      <a href="#vps">VPS</a>
+      <a href="#domains">Domains</a>
+      <a href="#support">Support</a>
+    </nav>
+    <button class="cartbtn" id="cartOpen" type="button" aria-controls="cart" aria-expanded="false">
+      <span>Cart</span><b id="cartCount">0</b>
+    </button>
+    <a class="btn btn-sm disc" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Discord<span class="arw" aria-hidden="true">&#8599;</span></a>
+  </div>
+  <div class="pbar" aria-hidden="true"><span id="pbar"></span></div>
 </header>
 
-<main id="top">
-  <section class="intro">
-    <h1>Minecraft and VPS hosting from servers in India.</h1>
-    <ul class="facts" aria-label="Key facts">
-      <li>AMD Ryzen 9</li>
-      <li>Indian server location</li>
-      <li>High performance and low latency</li>
-      <li>Fast NVMe storage</li>
-      <li>Reliable infrastructure</li>
-      <li>Minecraft Java and Bedrock support</li>
-    </ul>
-  </section>
+<main>
 
-  <div class="plans" id="hosting">
-    <section aria-labelledby="mc-h">
-      <h2 id="mc-h">Minecraft hosting <span class="unit">per month</span></h2>
-      <div class="scroll">
-        <table id="mc-table">
-          <thead><tr><th>Plan</th><th>RAM</th><th>CPU</th><th>Disk</th><th>Price</th><th>Order</th></tr></thead>
-          <tbody></tbody>
-        </table>
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="kick">Minecraft / VPS / Domains</p>
+      <h1>Servers in India.<br>Prices in rupees.</h1>
+      <p class="lede">AMD Ryzen 9 for Minecraft, Intel Platinum 8269CY for VPS, NVMe storage throughout. Nine Minecraft tiers from Rs25 a month, five VPS tiers from Rs150. Build the cart here, then finish the order in Discord with a person.</p>
+      <div class="acts">
+        <a class="btn btn-solid" href="#minecraft">Browse the shop</a>
+        <a class="btn" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Open Discord<span class="arw" aria-hidden="true">&#8599;</span></a>
       </div>
-    </section>
-
-    <section aria-labelledby="vps-h">
-      <h2 id="vps-h">Intel Platinum 8269CY VPS <span class="unit">per month</span></h2>
-      <div class="scroll">
-        <table id="vps-table">
-          <thead><tr><th>Plan</th><th>RAM</th><th>vCore</th><th>Storage</th><th class="ip">IPv4</th><th>Price</th><th>Order</th></tr></thead>
-          <tbody></tbody>
-        </table>
+    </div>
+    <div class="stage" id="stage">
+      <div class="stage-frame">
+        <div class="stage-canvas" id="stageCanvas"></div>
       </div>
-    </section>
+      <span class="tag tag-tl">Rack / isometric</span>
+      <span class="tag tag-br" id="stageTag">WebGL</span>
+    </div>
   </div>
 
-  <section id="domains" aria-labelledby="dom-h">
-    <h2 id="dom-h">Domains <span class="unit">per year</span></h2>
-    <div class="check">
-      <label for="dom-input">Name</label>
-      <input id="dom-input" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" maxlength="63">
-      <span class="note" id="dom-note">Type a name to see it with every extension. Availability is not checked on this page.</span>
-    </div>
-    <div class="grid" id="dom-grid"></div>
-  </section>
+  <ul class="facts" aria-label="Key facts">
+    <li><span class="f-n">01</span>AMD Ryzen 9</li>
+    <li><span class="f-n">02</span>Indian server location</li>
+    <li><span class="f-n">03</span>High performance, low latency</li>
+    <li><span class="f-n">04</span>Fast NVMe storage</li>
+    <li><span class="f-n">05</span>Reliable infrastructure</li>
+    <li><span class="f-n">06</span>Minecraft Java and Bedrock</li>
+  </ul>
+</section>
 
-  <section id="support" aria-labelledby="sup-h">
-    <h2 id="sup-h">Ordering and support</h2>
-    <details open>
-      <summary>How to order</summary>
-      <p>Open a ticket on <a data-discord href="https://discord.gg/DyBkPZarz3">our Discord server</a>. Every Order button on this page goes there. No payments happen on this site.</p>
-    </details>
-    <details>
-      <summary>Minecraft editions and location</summary>
-      <p>Minecraft Java and Bedrock are both supported. Servers are located in India.</p>
-    </details>
-    <details>
-      <summary>Uptime and renewal terms</summary>
-      <p>Hosting plans are priced per month and domains per year. Uptime and renewal terms are confirmed with staff in your Discord ticket before you order.</p>
-    </details>
-  </section>
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <span>AMD Ryzen 9</span><span>NVMe storage</span><span>Servers in India</span><span>Java and Bedrock</span><span>Minecraft from Rs25 / month</span><span>VPS from Rs150 / month</span><span>13 domain extensions</span><span>No payments on this site</span>
+    <span>AMD Ryzen 9</span><span>NVMe storage</span><span>Servers in India</span><span>Java and Bedrock</span><span>Minecraft from Rs25 / month</span><span>VPS from Rs150 / month</span><span>13 domain extensions</span><span>No payments on this site</span>
+  </div>
+</div>
+
+<section class="sec" id="minecraft">
+  <div class="sec-grid">
+    <div class="sec-aside">
+      <p class="idx" data-reveal>01</p>
+      <h2 data-reveal>Minecraft hosting</h2>
+      <p class="note" data-reveal>Nine tiers from 2&nbsp;GB to 64&nbsp;GB. Java and Bedrock both run here. Prices are per month, in rupees.</p>
+      <dl class="meta" data-reveal>
+        <div><dt>Plans</dt><dd>09</dd></div>
+        <div><dt>From</dt><dd>Rs25</dd></div>
+        <div><dt>CPU</dt><dd>Ryzen 9</dd></div>
+      </dl>
+    </div>
+    <div class="sec-body">
+      <div class="cards" id="mcCards"></div>
+      <details class="sheet">
+        <summary>Full spec sheet<span aria-hidden="true">09 plans</span></summary>
+        <div class="table-wrap">
+          <table id="mcTable">
+            <caption>Minecraft hosting plans, per month</caption>
+            <thead><tr><th scope="col">Plan</th><th scope="col">RAM</th><th scope="col">CPU</th><th scope="col">Disk</th><th scope="col" class="num">Price</th><th scope="col" class="ord">Order</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="vps">
+  <div class="sec-grid">
+    <div class="sec-aside">
+      <p class="idx" data-reveal>02</p>
+      <h2 data-reveal>Intel Platinum 8269CY VPS</h2>
+      <p class="note" data-reveal>Five sizes from 8&nbsp;GB to 64&nbsp;GB of RAM, one IPv4 on every plan. Prices are per month, in rupees.</p>
+      <dl class="meta" data-reveal>
+        <div><dt>Plans</dt><dd>05</dd></div>
+        <div><dt>From</dt><dd>Rs150</dd></div>
+        <div><dt>IPv4</dt><dd>1 each</dd></div>
+      </dl>
+    </div>
+    <div class="sec-body">
+      <div class="cards" id="vpsCards"></div>
+      <details class="sheet">
+        <summary>Full spec sheet<span aria-hidden="true">05 plans</span></summary>
+        <div class="table-wrap">
+          <table id="vpsTable">
+            <caption>VPS plans on Intel Platinum 8269CY, per month</caption>
+            <thead><tr><th scope="col">Plan</th><th scope="col">RAM</th><th scope="col">vCore</th><th scope="col">Storage</th><th scope="col" class="ip">IPv4</th><th scope="col" class="num">Price</th><th scope="col" class="ord">Order</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="domains">
+  <div class="sec-grid">
+    <div class="sec-aside">
+      <p class="idx" data-reveal>03</p>
+      <h2 data-reveal>Domains</h2>
+      <p class="note" data-reveal>Thirteen extensions, priced per year. Availability is not checked here: type a name to see it across every extension, add what you want, and staff confirm availability in the ticket.</p>
+      <dl class="meta" data-reveal>
+        <div><dt>Extensions</dt><dd>13</dd></div>
+        <div><dt>From</dt><dd>Rs200</dd></div>
+        <div><dt>Term</dt><dd>1 year</dd></div>
+      </dl>
+    </div>
+    <div class="sec-body">
+      <div class="dom" data-reveal>
+        <label class="dom-field" for="domInput">
+          <span class="dom-label">Name</span>
+          <span class="dom-box">
+            <input id="domInput" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourname" maxlength="63" aria-describedby="domNote">
+            <span class="dom-caret" aria-hidden="true"></span>
+          </span>
+        </label>
+        <p class="dom-note" id="domNote">Prices per year, in rupees. No availability check.</p>
+      </div>
+      <div class="cards cards-dom" id="domCards"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="support">
+  <div class="sec-grid">
+    <div class="sec-aside">
+      <p class="idx" data-reveal>04</p>
+      <h2 data-reveal>Ordering and support</h2>
+      <p class="note" data-reveal>Nothing is paid on this site. The cart builds the order for you, and staff confirm specs, payment and setup in your Discord ticket.</p>
+      <button class="btn btn-solid" id="openCartSide" type="button" data-reveal>Open cart<span class="arw" aria-hidden="true">&#8594;</span></button>
+    </div>
+    <div class="sec-body">
+      <ol class="steps" data-reveal>
+        <li><span class="s-n">01</span><span class="s-t">Add your plans</span><span class="s-d">Every plan card has an Add to cart button. The cart stays with you between visits on this device.</span></li>
+        <li><span class="s-n">02</span><span class="s-t">Copy the order prompt</span><span class="s-d">Checkout writes a plain-text prompt with the brand, every plan, quantities, prices and the date.</span></li>
+        <li><span class="s-n">03</span><span class="s-t">Paste it in a ticket</span><span class="s-d">Open a ticket in our Discord, paste the prompt, and staff take it from there.</span></li>
+      </ol>
+      <div class="faq" data-reveal>
+        <details open>
+          <summary>How do I order?</summary>
+          <p>Add plans to the cart, press Build order prompt, copy the text, then open a ticket on <a data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">our Discord server</a> and paste it. Staff confirm the order in that ticket.</p>
+        </details>
+        <details>
+          <summary>Does this site take payment?</summary>
+          <p>No. There is no checkout page and no card form here. Payment is arranged with staff in your ticket after they confirm the order.</p>
+        </details>
+        <details>
+          <summary>What does a plan price include?</summary>
+          <p>The RAM, CPU share and disk listed on the card. The CPU figure is the share of a Ryzen 9 core, so 200% means two cores' worth. Anything beyond the listed specs is agreed in the ticket.</p>
+        </details>
+        <details>
+          <summary>Minecraft editions and location</summary>
+          <p>Minecraft Java and Bedrock are both supported. Servers are located in India.</p>
+        </details>
+        <details>
+          <summary>Uptime and renewal terms</summary>
+          <p>Hosting plans are priced per month and domains per year. Uptime and renewal terms are confirmed with staff in your Discord ticket before you order.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer>
-  <span class="mark">OrvixFlex</span>
-  <span>No payments on this site</span>
+<footer class="foot">
+  <div class="foot-in">
+    <span class="word word-sm">OrvixFlex<i>.</i></span>
+    <p>Minecraft, VPS and domains, served from India.</p>
+    <p class="foot-links"><a data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Discord</a><a href="#minecraft">Minecraft</a><a href="#vps">VPS</a><a href="#domains">Domains</a></p>
+    <p class="foot-fine">No payments are taken on this site. Prices in rupees, per month unless the item says per year.</p>
+  </div>
 </footer>
-<script src="app.js"></script>
+
+<div class="scrim" id="scrim" hidden></div>
+
+<aside class="cart" id="cart" aria-label="Cart" aria-hidden="true">
+  <div class="cart-head">
+    <h2>Cart</h2>
+    <button class="x" id="cartClose" type="button" aria-label="Close cart">Close</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="cart-line"><span>Items</span><b id="cartItems">0</b></div>
+    <div class="cart-line cart-total"><span>Total</span><b id="cartTotal">Rs0</b></div>
+    <p class="cart-note">No payment is taken on this site. Staff confirm the total, payment and setup in your Discord ticket.</p>
+    <button class="btn btn-solid btn-wide" id="cartCheckout" type="button">Build order prompt</button>
+  </div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+  <div class="modal-in">
+    <div class="modal-head">
+      <h2 id="modalTitle">Your order prompt</h2>
+      <button class="x" id="modalClose" type="button" aria-label="Close order prompt">Close</button>
+    </div>
+    <p class="modal-note">Copy this text, open a ticket in our Discord, and paste it. Staff confirm specs, payment and setup in that ticket.</p>
+    <label class="sr-only" for="prompt">Order prompt</label>
+    <textarea id="prompt" readonly rows="13" spellcheck="false"></textarea>
+    <div class="modal-acts">
+      <button class="btn" id="copyBtn" type="button">Copy prompt</button>
+      <a class="btn btn-solid" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Open Discord<span class="arw" aria-hidden="true">&#8599;</span></a>
+    </div>
+    <p class="modal-fine" id="copyState" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<noscript><style>.boot{display:none}[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+<script src="app.js" defer></script>
 </body>
 </html>
