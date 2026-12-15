@@ -1,5 +1,5 @@
 /* =============================================================
-   OrvixFlex, app.js
+   OrvixCloud, app.js
    Every plan, price and domain lives in DATA and nowhere else.
    ============================================================= */
 
@@ -420,7 +420,7 @@ const DATA = {
     var d = new Date();
     var date = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
     var rule = "----------------------------------------";
-    var lines = ["ORVIXFLEX ORDER", "Date: " + date, "", rule];
+    var lines = ["ORVIXCLOUD ORDER", "Date: " + date, "", rule];
     cart.forEach(function (line) {
       var item = CAT[line.id];
       var name = "x" + line.qty + "  " + (line.name ? line.name + item.ext : item.label);
@@ -580,7 +580,7 @@ const DATA = {
     root.classList.add("booted");
     if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
   } else {
-    scramble(markEl, "ORVIXFLEX", 900);
+    scramble(markEl, "ORVIXCLOUD", 900);
     /* 3.2s of counted progress: eased 0-99%, then 100% when it lands */
     var BOOT_MS = 3200;
     var bootStart = performance.now();
@@ -595,7 +595,8 @@ const DATA = {
       (doc.fonts && doc.fonts.ready) ? doc.fonts.ready.catch(function () {}) : Promise.resolve(),
       Promise.race([threeReady, wait(1200)])
     ]);
-    Promise.race([ready, wait(BOOT_MS)]).then(function () {
+    /* the counter always gets its full run, whatever the network does */
+    Promise.all([ready, wait(BOOT_MS)]).then(function () {
       clearInterval(ticker);
       setTimeout(endBoot, 80);
     });
