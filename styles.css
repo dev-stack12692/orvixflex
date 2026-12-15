@@ -1021,3 +1021,48 @@ html[data-theme="light"] .boot{background:radial-gradient(700px 420px at 50% 40%
 html[data-theme="light"] .boot-mark{color:#8a6428;text-shadow:0 0 22px rgba(169,128,58,.35)}
 html[data-theme="light"] .menu-btn{background:rgba(169,128,58,.1);border-color:rgba(169,128,58,.42)}
 html[data-theme="light"] .menu-btn span{background:#6b4f18}
+
+/* =============================================================
+   v7c — layout and contrast fixes after visual review
+   ============================================================= */
+
+/* quote chip should hug its text, not stretch */
+.card-quote-chip{align-self:flex-start}
+
+/* the tree sits lower and smaller so it never crowds hero copy */
+.xmas-tree{left:-8px;bottom:-44px;width:clamp(104px,9.5vw,152px);opacity:.4}
+html[data-theme="light"] .xmas-tree{opacity:.62}
+
+/* one logo is enough: the rail starts with its menu label */
+@media (min-width:1180px){
+  .rail-head{display:none}
+  .rail-nav{padding-top:26px}
+}
+
+/* ghost buttons must stay readable on the light surface */
+html[data-theme="light"] .btn-ghost{
+  background:rgba(169,128,58,.07);
+  border-color:rgba(169,128,58,.5);
+  color:#6b4f18;
+}
+html[data-theme="light"] .btn-ghost:hover{background:rgba(169,128,58,.14);border-color:rgba(169,128,58,.8)}
+html[data-theme="light"] .hero h1{text-shadow:0 0 22px rgba(214,168,74,.22),0 1px 0 rgba(255,255,255,.8)}
+
+/* the page head already spaces itself; do not double up */
+.page-head + .sec{padding-top:44px}
+
+/* phones: the drawer carries the navigation, so the header stays on one line */
+@media (max-width:900px){
+  .top .nav{display:none}
+  .top .disc{display:none}
+  .top-in{gap:10px;flex-wrap:nowrap;padding:10px 14px 0}
+  .top-in .brand{margin-right:auto}
+  .theme-btn,.menu-btn{width:36px;height:34px}
+  .cartbtn{height:34px;padding:0 12px}
+  .salebar-in{padding:8px 36px 8px 12px;gap:8px}
+  .sale-text{font-size:9px;letter-spacing:.12em;gap:7px;text-align:center;justify-content:center}
+  .sale-cta{padding:5px 11px;font-size:8.5px}
+}
+@media (max-width:560px){
+  .sale-text > span:last-child{display:none}
+}
