@@ -1123,3 +1123,17 @@ html[data-theme="light"] .prod-ico{background:rgba(169,128,58,.1);border-color:r
   .xmas{transition:left .34s cubic-bezier(.2,.8,.2,1)}
   body{transition:padding-left .34s cubic-bezier(.2,.8,.2,1)}
 }
+
+/* ---------- 3D santa + living tree ---------- */
+.xmas-santa canvas{display:block;width:100%;height:auto}
+html.x3d .xmas-santa svg{display:none}
+html:not(.x3d) .xmas-santa canvas{display:none}
+.xmas-tree svg{animation:xmasFloat 12s ease-in-out infinite,treeSway 8s ease-in-out infinite}
+@keyframes treeSway{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.xmas-tree circle{animation:twinkle 3.4s ease-in-out infinite}
+.xmas-tree circle:nth-child(2n){animation-delay:.8s}
+.xmas-tree circle:nth-child(3n){animation-delay:1.6s}
+@keyframes twinkle{0%,100%{opacity:.5}50%{opacity:1}}
+.xmas-tree path[fill^="url(#xfStar)"]{animation:starPulse 4s ease-in-out infinite;transform-origin:100px 30px}
+@keyframes starPulse{0%,100%{opacity:.85;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.xmas-tree svg,.xmas-tree circle{animation:none}}
