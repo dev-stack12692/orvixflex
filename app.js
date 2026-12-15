@@ -27,6 +27,23 @@ const DATA = {
     [".site", 200], [".fun", 210], [".shop", 220], [".store", 220], [".lol", 370],
     [".xyz", 380], [".online", 380], [".cloud", 380], [".in", 950], [".org", 1020],
     [".live", 1040], [".net", 2200], [".io", 5020]
+  ],
+  /* Bot and web hosting plans carry no price on this site yet:
+     the quote cards say "price in ticket" instead of a number. */
+  bots: [
+    { plan: "Bot 360 MB", mem: "360 MB shared", cpu: "30%",  disk: "1 GB"   },
+    { plan: "Bot 512 MB", mem: "512 MB shared", cpu: "50%",  disk: "1.5 GB" },
+    { plan: "Bot 768 MB", mem: "768 MB shared", cpu: "75%",  disk: "2 GB"   },
+    { plan: "Bot 1 GB",   mem: "1 GB shared",   cpu: "100%", disk: "2.5 GB" },
+    { plan: "Bot 1.5 GB", mem: "1.5 GB shared", cpu: "150%", disk: "3 GB"   },
+    { plan: "Bot 2 GB",   mem: "2 GB shared",   cpu: "200%", disk: "3 GB"   }
+  ],
+  web: [
+    { plan: "Cheap Plan",       disk: "1 GB SSD",  email: "1",         ftp: "1",         mysql: "1",         ssl: "Free SSL" },
+    { plan: "Starter Hosting",  disk: "5 GB SSD",  email: "5",         ftp: "2",         mysql: "2",         ssl: "Free SSL" },
+    { plan: "Basic Hosting",    disk: "10 GB SSD", email: "10",        ftp: "5",         mysql: "5",         ssl: "Free SSL" },
+    { plan: "Business Hosting", disk: "25 GB SSD", email: "25",        ftp: "15",        mysql: "15",        ssl: "Free SSL" },
+    { plan: "Premium Hosting",  disk: "50 GB SSD", email: "Unlimited", ftp: "Unlimited", mysql: "Unlimited", ssl: "Free SSL" }
   ]
 };
 
@@ -144,11 +161,59 @@ const DATA = {
   }
 
   var mcCards = q("#mcCards");
-  DATA.minecraft.forEach(function (p, i) { mcCards.appendChild(planCard(CAT["mc-" + i], i * 40)); });
+  if (mcCards) DATA.minecraft.forEach(function (p, i) { mcCards.appendChild(planCard(CAT["mc-" + i], i * 40)); });
   var vpsCards = q("#vpsCards");
-  DATA.vps.forEach(function (p, i) { vpsCards.appendChild(planCard(CAT["vps-" + i], i * 40)); });
+  if (vpsCards) DATA.vps.forEach(function (p, i) { vpsCards.appendChild(planCard(CAT["vps-" + i], i * 40)); });
   var domCards = q("#domCards");
-  DATA.domains.forEach(function (d, i) { domCards.appendChild(planCard(CAT["dom-" + i], i * 30)); });
+  if (domCards) DATA.domains.forEach(function (d, i) { domCards.appendChild(planCard(CAT["dom-" + i], i * 30)); });
+
+  /* Quote cards: bot and web hosting plans, specs only, price agreed in the ticket */
+  function quoteCard(kind, p, i, delay) {
+    var card = el("article", "card card-quote");
+    card.setAttribute("data-reveal", "");
+    card.style.setProperty("--d", Math.min(delay, 260) + "ms");
+
+    var cap = el("span", "snowcap");
+    cap.setAttribute("aria-hidden", "true");
+    card.appendChild(cap);
+
+    var top = el("div", "card-top");
+    top.appendChild(el("span", "card-tier", kind));
+    top.appendChild(el("span", "card-idx", ("0" + (i + 1)).slice(-2)));
+    card.appendChild(top);
+
+    card.appendChild(el("h3", "card-name", p.plan));
+    card.appendChild(el("p", "card-quote-chip", "Price in ticket"));
+
+    var specs = el("dl", "card-specs");
+    if (kind === "Bot hosting") {
+      specs.appendChild(specRow("Memory", p.mem));
+      specs.appendChild(specRow("CPU", p.cpu));
+      specs.appendChild(specRow("Disk", p.disk));
+    } else {
+      specs.appendChild(specRow("Storage", p.disk));
+      specs.appendChild(specRow("Email", p.email));
+      specs.appendChild(specRow("FTP", p.ftp));
+      specs.appendChild(specRow("MySQL", p.mysql));
+      specs.appendChild(specRow("SSL", p.ssl));
+    }
+    card.appendChild(specs);
+
+    var ask = el("a", "add", "Ask in Discord");
+    ask.href = DIS;
+    ask.target = "_blank";
+    ask.rel = "noopener";
+    ask.setAttribute("data-discord", "");
+    ask.setAttribute("aria-label", "Ask about " + p.plan + " on Discord");
+    card.appendChild(ask);
+
+    return card;
+  }
+
+  var botCards = q("#botCards");
+  if (botCards) DATA.bots.forEach(function (p, i) { botCards.appendChild(quoteCard("Bot hosting", p, i, i * 35)); });
+  var webCards = q("#webCards");
+  if (webCards) DATA.web.forEach(function (p, i) { webCards.appendChild(quoteCard("Web hosting", p, i, i * 35)); });
 
   /* ---------------------------------------------------------
      3. Spec sheets
@@ -165,7 +230,7 @@ const DATA = {
   }
 
   var mcBody = q("#mcTable tbody");
-  DATA.minecraft.forEach(function (p, i) {
+  if (mcBody) DATA.minecraft.forEach(function (p, i) {
     var tr = el("tr");
     tr.setAttribute("data-reveal", "");
     tr.style.setProperty("--d", Math.min(i, 10) * 40 + "ms");
@@ -179,7 +244,7 @@ const DATA = {
   });
 
   var vpsBody = q("#vpsTable tbody");
-  DATA.vps.forEach(function (p, i) {
+  if (vpsBody) DATA.vps.forEach(function (p, i) {
     var tr = el("tr");
     tr.setAttribute("data-reveal", "");
     tr.style.setProperty("--d", Math.min(i, 10) * 40 + "ms");
@@ -731,4 +796,186 @@ const DATA = {
     if (!ok) isoRack();
   });
 
+})();
+
+/* =============================================================
+   v7 additions: sale banner, sidebar rail, scrollspy.
+   Runs on every page; every hook is optional.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var doc = document;
+  var root = doc.documentElement;
+
+  function q(s) { return doc.querySelector(s); }
+  function qa(s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); }
+  function wide() { return window.matchMedia("(min-width:1180px)").matches; }
+
+  /* ---------- Christmas & New Year sale banner ---------- */
+  var salebar = q("#salebar");
+  if (salebar) {
+    var saleClose = q("#saleClose");
+    try {
+      if (sessionStorage.getItem("of.sale") === "off") salebar.classList.add("sale-off");
+    } catch (e) {}
+    if (saleClose) {
+      saleClose.addEventListener("click", function () {
+        salebar.classList.add("sale-off");
+        try { sessionStorage.setItem("of.sale", "off"); } catch (e) {}
+      });
+    }
+  }
+
+  /* ---------- sidebar rail ---------- */
+  var rail = q("#rail");
+  var menuBtn = q("#menuBtn");
+  var railClose = q("#railClose");
+  var railScrim = q("#railScrim");
+
+  function cartOpen() {
+    var c = q("#cart");
+    var m = q("#modal");
+    return !!((c && c.classList.contains("open")) || (m && m.classList.contains("open")));
+  }
+  function openRail() {
+    root.classList.add("rail-open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
+    if (rail) rail.setAttribute("aria-hidden", "false");
+    if (railScrim) railScrim.hidden = false;
+    doc.body.classList.add("lock");
+  }
+  function closeRail() {
+    root.classList.remove("rail-open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    if (rail) rail.setAttribute("aria-hidden", wide() ? "false" : "true");
+    if (railScrim) {
+      setTimeout(function () {
+        if (!root.classList.contains("rail-open")) railScrim.hidden = true;
+      }, 340);
+    }
+    if (!cartOpen()) doc.body.classList.remove("lock");
+  }
+
+  if (rail) rail.setAttribute("aria-hidden", wide() ? "false" : "true");
+  if (menuBtn) menuBtn.addEventListener("click", function () {
+    if (root.classList.contains("rail-open")) closeRail();
+    else openRail();
+  });
+  if (railClose) railClose.addEventListener("click", closeRail);
+  if (railScrim) railScrim.addEventListener("click", closeRail);
+  doc.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && root.classList.contains("rail-open")) closeRail();
+  });
+  qa(".rail a").forEach(function (a) {
+    a.addEventListener("click", function () { if (!wide()) closeRail(); });
+  });
+
+  /* ---------- Our Services accordion ---------- */
+  qa(".rail-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+  });
+
+  /* ---------- scrollspy ---------- */
+  var spies = qa("[data-spy]").map(function (a) {
+    var id = a.getAttribute("data-spy");
+    return { link: a, el: id ? doc.getElementById(id) : null };
+  }).filter(function (s) { return s.el; });
+
+  if (spies.length && "IntersectionObserver" in window) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        spies.forEach(function (s) {
+          s.link.classList.toggle("on", s.el === e.target);
+        });
+      });
+    }, { rootMargin: "-42% 0px -52% 0px", threshold: 0 });
+    spies.forEach(function (s) { spy.observe(s.el); });
+  }
+})();
+
+/* =============================================================
+   v7b — dark/light theme toggle, festive parallax.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var doc = document;
+  var root = doc.documentElement;
+  var KEY = "of.theme";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function q(s) { return doc.querySelector(s); }
+  function qa(s) { return Array.prototype.slice.call(doc.querySelectorAll(s)); }
+
+  /* ---------- theme ---------- */
+  function current() { return root.getAttribute("data-theme") === "light" ? "light" : "dark"; }
+
+  function paint(t) {
+    if (t === "light") root.setAttribute("data-theme", "light");
+    else root.removeAttribute("data-theme");
+    qa("[data-theme-toggle]").forEach(function (b) {
+      b.setAttribute("aria-pressed", t === "light" ? "true" : "false");
+      b.setAttribute("aria-label", t === "light" ? "Switch to dark mode" : "Switch to light mode");
+    });
+  }
+
+  function save(t) {
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+  }
+
+  function swap(t, originEl) {
+    if (reduce || !doc.startViewTransition) {
+      root.classList.add("theming");
+      paint(t);
+      save(t);
+      setTimeout(function () { root.classList.remove("theming"); }, 480);
+      return;
+    }
+    var r = originEl ? originEl.getBoundingClientRect() : { left: innerWidth / 2, top: 40, width: 0, height: 0 };
+    var x = r.left + r.width / 2;
+    var y = r.top + r.height / 2;
+    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    var vt = doc.startViewTransition(function () { paint(t); save(t); });
+    vt.ready.then(function () {
+      doc.documentElement.animate(
+        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
+        { duration: 560, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    }).catch(function () {});
+  }
+
+  paint(current());
+  qa("[data-theme-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      swap(current() === "light" ? "dark" : "light", btn);
+    });
+  });
+
+  /* ---------- festive parallax ---------- */
+  var els = qa("[data-parallax]");
+  if (els.length && !reduce) {
+    var ticking = false;
+    var draw = function () {
+      var y = window.pageYOffset || root.scrollTop || 0;
+      els.forEach(function (el) {
+        var f = parseFloat(el.getAttribute("data-parallax")) || 0.1;
+        var sway = parseFloat(el.getAttribute("data-sway")) || 0;
+        var x = sway ? Math.sin(y / 560) * sway : 0;
+        el.style.transform = "translate3d(" + x.toFixed(1) + "px," + (-y * f).toFixed(1) + "px,0)";
+      });
+      ticking = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(draw);
+    }, { passive: true });
+    window.addEventListener("resize", draw, { passive: true });
+    draw();
+  }
 })();
