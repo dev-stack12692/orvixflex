@@ -104,9 +104,19 @@ const DATA = {
     card.setAttribute("data-reveal", "");
     card.style.setProperty("--d", Math.min(delay, 260) + "ms");
 
-    var head = el("div", "card-head");
-    head.appendChild(el("span", "card-idx", ("0" + (item.index + 1)).slice(-2)));
-    head.appendChild(el("span", "card-name", item.cat === "Domain" ? item.ext : item.plan.plan));
+    card.appendChild(el("span", "snowcap")).setAttribute("aria-hidden", "true");
+
+    var top = el("div", "card-top");
+    top.appendChild(el("span", "card-tier", item.cat === "Domain" ? "Domain" : item.cat));
+    top.appendChild(el("span", "card-idx", ("0" + (item.index + 1)).slice(-2)));
+    card.appendChild(top);
+
+    card.appendChild(el("h3", "card-name", item.cat === "Domain" ? item.ext : item.plan.plan));
+
+    var price = el("div", "card-price");
+    price.appendChild(el("b", null, rs(item.price)));
+    price.appendChild(el("i", null, item.unit));
+    card.appendChild(price);
 
     var specs = el("dl", "card-specs");
     if (item.cat === "Minecraft") {
@@ -117,24 +127,19 @@ const DATA = {
       specs.appendChild(specRow("RAM", item.plan.ram));
       specs.appendChild(specRow("vCore", String(item.plan.vcore)));
       specs.appendChild(specRow("Storage", item.plan.storage));
+      specs.appendChild(specRow("IPv4", String(item.plan.ipv4)));
     } else {
       specs.appendChild(specRow("Term", "1 year"));
       specs.appendChild(specRow("Check", "In ticket"));
     }
+    card.appendChild(specs);
 
-    var foot = el("div", "card-foot");
-    var price = el("span", "card-price", rs(item.price));
-    price.appendChild(el("i", null, item.unit));
-    var add = el("button", "add", item.cat === "Domain" ? "Add" : "Add to cart");
+    var add = el("button", "add", item.cat === "Domain" ? "Add to cart" : "Add to cart");
     add.type = "button";
     add.setAttribute("data-add", item.id);
     add.setAttribute("aria-label", "Add " + item.label + " to cart");
-    foot.appendChild(price);
-    foot.appendChild(add);
+    card.appendChild(add);
 
-    card.appendChild(head);
-    card.appendChild(specs);
-    card.appendChild(foot);
     return card;
   }
 
@@ -541,7 +546,7 @@ const DATA = {
   function isoRack() {
     var host = q("#stageCanvas");
     if (!host) return;
-    var W = 520, H = 400, cx = W / 2, cy = H / 2 + 40, s = 40;
+    var W = 520, H = 400, cx = W / 2, cy = 240, s = 68;
     function pt(x, y, z) { return [cx + (x - z) * 0.866 * s, cy + ((x + z) * 0.5 - y) * s]; }
     function face(points, fill, stroke, sw) {
       return '<polygon points="' + points.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") +
@@ -553,7 +558,7 @@ const DATA = {
       var y0 = i * (h + gap), y1 = y0 + h;
       var x0 = -Wd, x1 = Wd, z0 = -Dd, z1 = Dd;
       var accent = i % 2 === 0;
-      var stroke = accent ? "#e9542b" : "rgba(237,235,230,.30)";
+      var stroke = accent ? "#f3d18a" : "rgba(237,235,230,.30)";
       out.push(face([pt(x0, y1, z0), pt(x1, y1, z0), pt(x1, y1, z1), pt(x0, y1, z1)], "rgba(237,235,230,.05)", stroke, accent ? 1.2 : 1));
       out.push(face([pt(x0, y0, z1), pt(x1, y0, z1), pt(x1, y1, z1), pt(x0, y1, z1)], "rgba(237,235,230,.03)", "rgba(237,235,230,.18)", 1));
       out.push(face([pt(x1, y0, z0), pt(x1, y0, z1), pt(x1, y1, z1), pt(x1, y1, z0)], "rgba(237,235,230,.02)", "rgba(237,235,230,.14)", 1));
@@ -584,7 +589,7 @@ const DATA = {
 
     var scene = new THREE.Scene();
     var cam = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
-    cam.position.set(3.5, 2.7, 4.5);
+    cam.position.set(2.75, 2.3, 3.55);
     cam.lookAt(-0.02, 1.06, 0);
 
     var group = new THREE.Group();
@@ -594,8 +599,8 @@ const DATA = {
     var slabMat = new THREE.MeshStandardMaterial({ color: 0x1b1d23, metalness: 0.4, roughness: 0.5 });
     var postMat = new THREE.MeshStandardMaterial({ color: 0x24252c, metalness: 0.6, roughness: 0.55 });
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x9a9791, transparent: true, opacity: 0.4 });
-    var accMat = new THREE.LineBasicMaterial({ color: 0xe9542b, transparent: true, opacity: 0.9 });
-    var ledMat = new THREE.MeshBasicMaterial({ color: 0xe9542b });
+    var accMat = new THREE.LineBasicMaterial({ color: 0xf3d18a, transparent: true, opacity: 0.9 });
+    var ledMat = new THREE.MeshBasicMaterial({ color: 0xc02a30 });
 
     for (var i = 0; i < N; i++) {
       var y = i * (H + GAP);
