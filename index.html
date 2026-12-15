@@ -13,16 +13,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 <script>
 (function(){
   var d=document.documentElement;
   d.className=d.className.replace('no-js','js');
   try{ if(sessionStorage.getItem('of.boot')==='1') d.classList.add('skip-boot'); }catch(e){}
+  try{ if(localStorage.getItem('of.theme')==='light') d.setAttribute('data-theme','light'); }catch(e){}
 })();
 </script>
 </head>
 <body>
+
+<div class="salebar" id="salebar" role="region" aria-label="Sale announcement">
+  <div class="salebar-in">
+    <span class="sale-spark" aria-hidden="true">&#10022;</span>
+    <p class="sale-text"><b>Christmas &amp; New Year Sale</b><span class="sale-sep" aria-hidden="true"></span><span>Minecraft, VPS, bot and web hosting</span></p>
+    <a class="sale-cta" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Order in Discord<span aria-hidden="true">&#8594;</span></a>
+    <button class="sale-x" id="saleClose" type="button" aria-label="Hide sale banner">&times;</button>
+  </div>
+</div>
 
 <div class="boot" id="boot" aria-hidden="true">
   <div class="boot-in">
@@ -34,6 +44,7 @@
 
 <header class="top" id="top">
   <div class="top-in">
+    <button class="menu-btn" id="menuBtn" type="button" aria-controls="rail" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
     <a class="brand" href="#top" aria-label="OrvixFlex, back to top">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="24" height="24"><rect x="6" y="7" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="6" y="13.7" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="6" y="20.4" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9.6" cy="9.3" r="1" fill="currentColor"/><circle cx="9.6" cy="16" r="1" fill="currentColor"/><circle cx="9.6" cy="22.7" r="1" fill="currentColor"/></svg>
@@ -44,9 +55,14 @@
       <a href="#minecraft">Minecraft</a>
       <a href="#vps">VPS</a>
       <a href="#domains">Domains</a>
+      <a href="web-hosting.html">Web hosting</a>
       <a href="#why">Why us</a>
       <a href="#support">FAQ</a>
     </nav>
+    <button class="theme-btn" data-theme-toggle type="button" aria-pressed="false" aria-label="Switch to light mode">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+    </button>
     <button class="cartbtn" id="cartOpen" type="button" aria-controls="cart" aria-expanded="false">
       <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 4h2.2l2.4 11h10l2-8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="17.5" cy="19" r="1.5" fill="currentColor"/></svg>
       <span>Cart</span><b id="cartCount">0</b>
@@ -58,6 +74,161 @@
   </div>
   <div class="pbar" aria-hidden="true"><span id="pbar"></span></div>
 </header>
+
+<aside class="rail" id="rail" aria-label="Site navigation" aria-hidden="true">
+  <div class="rail-head">
+    <a class="brand brand-sm" href="index.html" aria-label="OrvixFlex home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="20" height="20"><rect x="6" y="7" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="6" y="13.7" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><rect x="6" y="20.4" width="20" height="4.6" rx="1.3" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9.6" cy="9.3" r="1" fill="currentColor"/><circle cx="9.6" cy="16" r="1" fill="currentColor"/><circle cx="9.6" cy="22.7" r="1" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-text">ORVIX<b>FLEX</b><i>&trade;</i></span>
+    </a>
+    <button class="rail-x" id="railClose" type="button" aria-label="Close navigation">&times;</button>
+  </div>
+  <nav class="rail-nav" aria-label="Sidebar navigation">
+    <p class="rail-label">Menu</p>
+    <a class="rail-link" data-spy="about" href="#about">About us</a>
+    <div class="rail-group">
+      <button class="rail-toggle" id="railServicesBtn" type="button" aria-expanded="true" aria-controls="railServices">Our Services<span class="rail-caret" aria-hidden="true">&#9662;</span></button>
+      <div class="rail-sub" id="railServices"><div>
+        <a data-spy="minecraft" href="#minecraft">MC Hosting</a>
+        <a data-spy="vps" href="#vps">Intel VPS</a>
+        <a data-spy="amd-vps" href="#amd-vps">AMD VPS</a>
+        <a data-spy="bots" href="#bots">Bots Hosting</a>
+        <a data-spy="domains" href="#domains">Domains</a>
+        <a href="web-hosting.html">Web Hosting</a>
+      </div></div>
+    </div>
+    <a class="rail-link" data-spy="why" href="#why">Why us</a>
+    <a class="rail-link" data-spy="support" href="#support">FAQ</a>
+  </nav>
+  <div class="rail-foot">
+    <a class="btn btn-red btn-sm" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Discord</a>
+    <p>No payments on this site</p>
+  </div>
+</aside>
+<div class="rail-scrim" id="railScrim" hidden></div>
+
+<div class="xmas" aria-hidden="true">
+  <div class="xmas-el xmas-tree" data-parallax="0.12">
+    <svg viewBox="0 0 200 310" role="presentation" focusable="false">
+      <defs>
+        <linearGradient id="xfFir" x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0" stop-color="#1e8350"/><stop offset=".55" stop-color="#12613a"/><stop offset="1" stop-color="#08301d"/>
+        </linearGradient>
+        <linearGradient id="xfSnow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe4f7"/>
+        </linearGradient>
+        <radialGradient id="xfStar" cx=".5" cy=".45" r=".6">
+          <stop offset="0" stop-color="#fffbe9"/><stop offset=".6" stop-color="#f6d896"/><stop offset="1" stop-color="#c9a44f"/>
+        </radialGradient>
+        <linearGradient id="xfTrunk" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#4a2f18"/><stop offset=".5" stop-color="#6b4522"/><stop offset="1" stop-color="#3a2412"/>
+        </linearGradient>
+        <filter id="xfGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <ellipse cx="100" cy="292" rx="58" ry="10" fill="#04070a" opacity=".55"/>
+
+      <path d="M100 44 L136 116 Q100 104 64 116 Z" fill="url(#xfFir)"/>
+      <path d="M100 92 L154 186 Q100 170 46 186 Z" fill="url(#xfFir)"/>
+      <path d="M100 146 L172 246 Q100 226 28 246 Z" fill="url(#xfFir)"/>
+      <path d="M100 196 L192 286 Q100 262 8 286 Z" fill="url(#xfFir)"/>
+
+      <path d="M100 44 L122 88 Q110 81 100 87 Q90 81 78 88 Z" fill="url(#xfSnow)" opacity=".95"/>
+      <path d="M100 92 L136 160 Q116 152 100 158 Q84 152 64 160 Z" fill="url(#xfSnow)" opacity=".9"/>
+      <path d="M100 146 L150 210 Q124 200 100 207 Q76 200 50 210 Z" fill="url(#xfSnow)" opacity=".85"/>
+      <path d="M100 196 L166 254 Q130 243 100 250 Q70 243 34 254 Z" fill="url(#xfSnow)" opacity=".8"/>
+
+      <g fill="#f3d18a">
+        <circle cx="100" cy="70" r="3.1"/><circle cx="82" cy="118" r="2.7"/><circle cx="120" cy="128" r="2.7"/>
+        <circle cx="66" cy="182" r="2.9"/><circle cx="134" cy="192" r="2.9"/><circle cx="100" cy="206" r="3.1"/>
+        <circle cx="44" cy="250" r="3"/><circle cx="156" cy="256" r="3"/><circle cx="100" cy="268" r="3.2"/>
+      </g>
+      <g fill="#d8343b">
+        <circle cx="92" cy="92" r="3.4"/><circle cx="112" cy="158" r="3.4"/><circle cx="74" cy="214" r="3.6"/>
+        <circle cx="128" cy="232" r="3.6"/><circle cx="62" cy="268" r="3.4"/><circle cx="138" cy="276" r="3.4"/>
+      </g>
+      <g fill="#8fe3b0" opacity=".85">
+        <circle cx="108" cy="120" r="2.2"/><circle cx="88" cy="166" r="2.2"/><circle cx="116" cy="214" r="2.2"/>
+        <circle cx="80" cy="246" r="2.2"/>
+      </g>
+
+      <rect x="90" y="272" width="20" height="26" rx="5" fill="url(#xfTrunk)"/>
+
+      <g filter="url(#xfGlow)">
+        <path d="M100 12 l4.6 9.6 10.6 1.5 -7.7 7.5 1.9 10.5 -9.4-5 -9.4 5 1.9-10.5 -7.7-7.5 10.6-1.5 Z" fill="url(#xfStar)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="xmas-el xmas-santa" data-parallax="0.3" data-sway="26">
+    <svg viewBox="0 0 170 210" role="presentation" focusable="false">
+      <defs>
+        <linearGradient id="xfCoat" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#d8343b"/><stop offset=".55" stop-color="#b0222b"/><stop offset="1" stop-color="#7d1119"/>
+        </linearGradient>
+        <linearGradient id="xfHat" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stop-color="#e14a4f"/><stop offset="1" stop-color="#8f1620"/>
+        </linearGradient>
+        <linearGradient id="xfFur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe8f6"/>
+        </linearGradient>
+        <linearGradient id="xfSkin" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stop-color="#ffd9bd"/><stop offset="1" stop-color="#eeb491"/>
+        </linearGradient>
+        <linearGradient id="xfGold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe9c4"/><stop offset="1" stop-color="#c9a44f"/>
+        </linearGradient>
+      </defs>
+
+      <!-- coat -->
+      <path d="M40 206 Q34 158 52 132 L118 132 Q136 158 130 206 Z" fill="url(#xfCoat)"/>
+      <path d="M52 132 Q85 148 118 132 L118 146 Q85 162 52 146 Z" fill="url(#xfCoat)" opacity=".85"/>
+      <!-- arms -->
+      <path d="M52 136 Q34 156 30 182 Q28 192 36 194 Q44 196 47 186 Q52 164 62 150 Z" fill="url(#xfCoat)"/>
+      <path d="M118 136 Q136 156 140 182 Q142 192 134 194 Q126 196 123 186 Q118 164 108 150 Z" fill="url(#xfCoat)"/>
+      <circle cx="33" cy="193" r="9" fill="url(#xfFur)"/>
+      <circle cx="137" cy="193" r="9" fill="url(#xfFur)"/>
+      <!-- coat trim -->
+      <path d="M38 196 Q85 210 132 196 L132 206 L38 206 Z" fill="url(#xfFur)"/>
+      <path d="M78 148 L92 148 L92 196 L78 196 Z" fill="url(#xfFur)" opacity=".92"/>
+      <!-- belt -->
+      <rect x="40" y="168" width="90" height="15" rx="4" fill="#1b1f27"/>
+      <rect x="76" y="166" width="18" height="19" rx="3" fill="none" stroke="url(#xfGold)" stroke-width="3.4"/>
+      <!-- head -->
+      <circle cx="85" cy="96" r="31" fill="url(#xfSkin)"/>
+      <!-- ears -->
+      <circle cx="55" cy="100" r="6" fill="#eeb491"/><circle cx="115" cy="100" r="6" fill="#eeb491"/>
+      <!-- beard -->
+      <path d="M56 96 Q57 152 85 166 Q113 152 114 96 Q104 122 85 122 Q66 122 56 96 Z" fill="url(#xfFur)"/>
+      <path d="M62 118 Q85 132 108 118" fill="none" stroke="#cddff0" stroke-width="1.6" opacity=".7"/>
+      <!-- moustache -->
+      <path d="M66 110 Q75 102 85 110 Q95 102 104 110 Q95 122 85 118 Q75 122 66 110 Z" fill="#ffffff"/>
+      <!-- nose -->
+      <circle cx="85" cy="101" r="5.6" fill="#e79b76"/>
+      <!-- eyes -->
+      <circle cx="73" cy="88" r="2.7" fill="#2a2f3a"/>
+      <circle cx="97" cy="88" r="2.7" fill="#2a2f3a"/>
+      <circle cx="73.9" cy="87.1" r=".9" fill="#fff" opacity=".9"/>
+      <circle cx="97.9" cy="87.1" r=".9" fill="#fff" opacity=".9"/>
+      <!-- brows -->
+      <path d="M66 80 Q73 75 80 79" fill="none" stroke="#f4fbff" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M90 79 Q97 75 104 80" fill="none" stroke="#f4fbff" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- cheeks -->
+      <circle cx="64" cy="104" r="5.4" fill="#e8797f" opacity=".38"/>
+      <circle cx="106" cy="104" r="5.4" fill="#e8797f" opacity=".38"/>
+      <!-- hat -->
+      <path d="M54 74 Q56 40 85 22 Q114 40 116 74 Q101 64 85 64 Q69 64 54 74 Z" fill="url(#xfHat)"/>
+      <path d="M52 66 Q85 52 118 66 L118 78 Q85 66 52 78 Z" fill="url(#xfFur)"/>
+      <path d="M85 22 Q104 30 110 48 Q96 34 85 30 Z" fill="#ffffff" opacity=".16"/>
+      <circle cx="112" cy="26" r="10" fill="url(#xfFur)"/>
+      <circle cx="109" cy="22" r="3" fill="#ffffff" opacity=".8"/>
+    </svg>
+  </div>
+</div>
 
 <main>
 
@@ -92,6 +263,31 @@
     <span>AMD Ryzen 9</span><span>NVMe storage</span><span>Servers in India</span><span>Java and Bedrock</span><span>Minecraft from Rs25 / month</span><span>VPS from Rs150 / month</span><span>13 domain extensions</span><span>No payments on this site</span>
   </div>
 </div>
+
+<section class="sec" id="about">
+  <div class="sec-head">
+    <p class="eyebrow">About us</p>
+    <h2 class="display">Hosting, priced in rupees.</h2>
+    <p class="sec-sub">OrvixFlex sells Minecraft servers, VPS and domains on hardware in India, priced in rupees. Orders are taken in our Discord tickets with a person, not a checkout bot, and nothing is charged on this site.</p>
+  </div>
+  <div class="why-grid">
+    <article class="why-cell" data-reveal style="--d:0ms">
+      <div class="why-top"><span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg></span><span class="why-tag">Where</span></div>
+      <h3>Servers in India</h3>
+      <p>Minecraft and VPS plans run on hardware in India, so players and sites here take the short path.</p>
+    </article>
+    <article class="why-cell" data-reveal style="--d:60ms">
+      <div class="why-top"><span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12M6 20h12M8 4v6l4 2 4-2V4M8 20v-6l4-2 4 2v6"/></svg></span><span class="why-tag">Price</span></div>
+      <h3>Prices in rupees</h3>
+      <p>Every plan is priced in rupees, per month, and domains are priced per year. The price on the card is the price in the ticket.</p>
+    </article>
+    <article class="why-cell" data-reveal style="--d:120ms">
+      <div class="why-top"><span class="why-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="why-tag">Ordering</span></div>
+      <h3>A person in the ticket</h3>
+      <p>The cart writes the order prompt. Staff confirm specs, payment and setup with you in a Discord ticket.</p>
+    </article>
+  </div>
+</section>
 
 <section class="sec" id="minecraft">
   <div class="sec-head">
@@ -129,6 +325,28 @@
       </table>
     </div>
   </details>
+</section>
+
+<section class="sec" id="amd-vps">
+  <div class="sec-head">
+    <p class="eyebrow">AMD VPS</p>
+    <h2 class="display">AMD VPS, on request.</h2>
+    <p class="sec-sub">AMD VPS plans are not listed on this site yet. Open a ticket on Discord and staff will confirm the specs and the price before you order.</p>
+  </div>
+  <div class="empty-note" data-reveal>
+    <p class="empty-k">Plans not published</p>
+    <p class="empty-t">AMD VPS specs and pricing are confirmed with you in your Discord ticket.</p>
+    <a class="btn btn-red" data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Ask in Discord<span class="arw" aria-hidden="true">&#8599;</span></a>
+  </div>
+</section>
+
+<section class="sec" id="bots">
+  <div class="sec-head">
+    <p class="eyebrow">Bot hosting</p>
+    <h2 class="display">Six bot plans.</h2>
+    <p class="sec-sub">Shared memory, CPU and disk for Discord bots. Prices for these plans are confirmed with you in your Discord ticket.</p>
+  </div>
+  <div class="cards" id="botCards"></div>
 </section>
 
 <section class="sec" id="domains">
@@ -255,11 +473,15 @@
     <div class="foot-col">
       <p class="foot-head">Shop</p>
       <a href="#minecraft">Minecraft hosting</a>
-      <a href="#vps">VPS</a>
+      <a href="#vps">Intel VPS</a>
+      <a href="#amd-vps">AMD VPS</a>
+      <a href="#bots">Bots hosting</a>
       <a href="#domains">Domains</a>
+      <a href="web-hosting.html">Web hosting</a>
     </div>
     <div class="foot-col">
       <p class="foot-head">Help</p>
+      <a href="#about">About us</a>
       <a data-discord href="https://discord.gg/DyBkPZarz3" target="_blank" rel="noopener">Discord</a>
       <a href="#why">Why us</a>
       <a href="#support">FAQ</a>
@@ -307,7 +529,7 @@
 </div>
 
 <noscript><style>.boot{display:none}[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 <script>
   setTimeout(function () {
     var b = document.getElementById("boot");
