@@ -478,7 +478,8 @@ const DATA = {
 
   cartOpenBtn.addEventListener("click", openCart);
   q("#cartClose").addEventListener("click", closeCart);
-  q("#openCartSide").addEventListener("click", openCart);
+  var openCartSide = q("#openCartSide");
+  if (openCartSide) openCartSide.addEventListener("click", openCart);
   checkoutBtn.addEventListener("click", function () { closeCart(); setTimeout(openModal, 180); });
   q("#modalClose").addEventListener("click", closeModal);
   q("#copyBtn").addEventListener("click", copyPrompt);
@@ -858,11 +859,25 @@ const DATA = {
   }
 
   if (rail) rail.setAttribute("aria-hidden", wide() ? "false" : "true");
+  function collapseRail(collapse) {
+    root.classList.toggle("rail-collapsed", collapse);
+    try { localStorage.setItem("of.rail", collapse ? "closed" : "open"); } catch (e) {}
+    if (rail) rail.setAttribute("aria-hidden", collapse ? "true" : "false");
+    if (collapse) { root.classList.remove("rail-open"); doc.body.classList.remove("lock"); }
+  }
+
   if (menuBtn) menuBtn.addEventListener("click", function () {
-    if (root.classList.contains("rail-open")) closeRail();
+    if (wide()) collapseRail(!root.classList.contains("rail-collapsed"));
+    else if (root.classList.contains("rail-open")) closeRail();
     else openRail();
   });
-  if (railClose) railClose.addEventListener("click", closeRail);
+  if (railClose) railClose.addEventListener("click", function () {
+    if (wide()) collapseRail(true);
+    else closeRail();
+  });
+  try {
+    if (wide() && localStorage.getItem("of.rail") === "closed") collapseRail(true);
+  } catch (e) {}
   if (railScrim) railScrim.addEventListener("click", closeRail);
   doc.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && root.classList.contains("rail-open")) closeRail();
