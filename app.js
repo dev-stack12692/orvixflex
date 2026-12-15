@@ -589,16 +589,16 @@ const DATA = {
 
     var scene = new THREE.Scene();
     var cam = new THREE.PerspectiveCamera(31, 1, 0.1, 100);
-    cam.position.set(2.75, 2.3, 3.55);
-    cam.lookAt(-0.02, 1.06, 0);
+    cam.position.set(3.05, 2.62, 3.95);
+    cam.lookAt(-0.02, 1.02, 0);
 
     var group = new THREE.Group();
     scene.add(group);
 
     var W = 1.9, H = 0.17, D = 1.15, GAP = 0.115, N = 8;
-    var slabMat = new THREE.MeshStandardMaterial({ color: 0x1b1d23, metalness: 0.4, roughness: 0.5 });
-    var postMat = new THREE.MeshStandardMaterial({ color: 0x24252c, metalness: 0.6, roughness: 0.55 });
-    var edgeMat = new THREE.LineBasicMaterial({ color: 0x9a9791, transparent: true, opacity: 0.4 });
+    var slabMat = new THREE.MeshStandardMaterial({ color: 0x232a3d, metalness: 0.45, roughness: 0.48 });
+    var postMat = new THREE.MeshStandardMaterial({ color: 0x2e3550, metalness: 0.6, roughness: 0.5 });
+    var edgeMat = new THREE.LineBasicMaterial({ color: 0xb9ae94, transparent: true, opacity: 0.42 });
     var accMat = new THREE.LineBasicMaterial({ color: 0xf3d18a, transparent: true, opacity: 0.9 });
     var ledMat = new THREE.MeshBasicMaterial({ color: 0xc02a30 });
 
@@ -635,20 +635,20 @@ const DATA = {
       group.add(post);
     });
 
-    var baseMat = new THREE.MeshStandardMaterial({ color: 0x191a20, metalness: 0.5, roughness: 0.6 });
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x1b2130, metalness: 0.5, roughness: 0.6 });
     var base = new THREE.Mesh(new THREE.BoxGeometry(W + 0.24, 0.03, D + 0.24), baseMat);
     base.position.y = -0.015;
     group.add(base);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.95));
-    var key = new THREE.DirectionalLight(0xffffff, 2.8);
+    scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    var key = new THREE.DirectionalLight(0xfff3dc, 3.2);
     key.position.set(5, 9, 7);
     scene.add(key);
-    var fill = new THREE.DirectionalLight(0xa8b0c4, 0.75);
+    var fill = new THREE.DirectionalLight(0xa8b0c4, 1.0);
     fill.position.set(-4, 2.4, 6);
     scene.add(fill);
 
-    var baseSpin = -0.5;
+    var baseSpin = -0.62;
     var curRX = 0, curRY = 0, tRX = 0, tRY = 0;
     var running = false, raf = 0, clock = 0;
 
