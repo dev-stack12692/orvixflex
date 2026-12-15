@@ -997,3 +997,135 @@ const DATA = {
     draw();
   }
 })();
+
+/* =============================================================
+   v8 — low-poly 3D Santa in the fixed festive layer.
+   Falls back to the flat SVG if WebGL or the module fails.
+   ============================================================= */
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("santaCanvas");
+  if (!canvas) return;
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js")
+    .then(function (THREE) { build(THREE); })
+    .catch(function () { /* keep the SVG */ });
+
+  function build(THREE) {
+    var W = 180, H = 220, renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    } catch (e) { return; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(W, H, false);
+
+    var scene = new THREE.Scene();
+    var cam = new THREE.PerspectiveCamera(34, W / H, 0.1, 60);
+    cam.position.set(0, 0.35, 6.6);
+    cam.lookAt(0, -0.1, 0);
+
+    scene.add(new THREE.HemisphereLight(0xffe9c4, 0x0a1a12, 1.25));
+    var key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(2.6, 4.2, 3.4); scene.add(key);
+    var rim = new THREE.DirectionalLight(0xff5a5a, 0.85); rim.position.set(-3.2, 1.4, -2.4); scene.add(rim);
+
+    var red = new THREE.MeshStandardMaterial({ color: 0xc42a33, roughness: 0.55 });
+    var white = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.85 });
+    var skin = new THREE.MeshStandardMaterial({ color: 0xf6c9a8, roughness: 0.8 });
+    var black = new THREE.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.7 });
+    var gold = new THREE.MeshStandardMaterial({ color: 0xf3d18a, roughness: 0.35, metalness: 0.55 });
+
+    var santa = new THREE.Group();
+    scene.add(santa);
+
+    var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.82, 0.86, 6, 16), red);
+    torso.position.y = -0.9; santa.add(torso);
+
+    var belt = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.26, 18), black);
+    belt.position.y = -0.98; santa.add(belt);
+    var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.22, 0.08), gold);
+    buckle.position.set(0, -0.98, 0.84); santa.add(buckle);
+
+    var hem = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.88, 0.18, 18), white);
+    hem.position.y = -1.46; santa.add(hem);
+
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 22, 18), skin);
+    head.position.y = 0.42; santa.add(head);
+
+    var beard = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 16), white);
+    beard.scale.set(1, 1.18, 0.82); beard.position.set(0, 0.1, 0.12); santa.add(beard);
+
+    var mo = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 10), white);
+    mo.scale.set(1.55, 0.5, 0.8); mo.position.set(0, 0.33, 0.42); santa.add(mo);
+
+    var nose = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), new THREE.MeshStandardMaterial({ color: 0xe79b76, roughness: 0.7 }));
+    nose.position.set(0, 0.45, 0.48); santa.add(nose);
+
+    [-0.18, 0.18].forEach(function (x) {
+      var eye = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), black);
+      eye.position.set(x, 0.55, 0.43); santa.add(eye);
+    });
+
+    var hat = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.95, 20), red);
+    hat.position.set(-0.05, 1.02, 0); hat.rotation.z = -0.18; santa.add(hat);
+    var band = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.11, 12, 24), white);
+    band.rotation.x = Math.PI / 2; band.position.y = 0.74; santa.add(band);
+    var pom = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 12), white);
+    pom.position.set(0.26, 1.5, 0); santa.add(pom);
+
+    function makeArm(side) {
+      var g = new THREE.Group();
+      g.position.set(0.78 * side, -0.42, 0.02);
+      var upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.6, 5, 12), red);
+      upper.position.y = -0.4; g.add(upper);
+      var mitt = new THREE.Mesh(new THREE.SphereGeometry(0.19, 14, 12), white);
+      mitt.position.y = -0.8; g.add(mitt);
+      return g;
+    }
+    var armL = makeArm(-1), armR = makeArm(1);
+    armL.rotation.z = 0.4; santa.add(armL);
+    armR.rotation.z = -0.55; santa.add(armR);
+
+    [-0.32, 0.32].forEach(function (x) {
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.5, 12), black);
+      leg.position.set(x, -1.76, 0); santa.add(leg);
+      var boot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.52), black);
+      boot.position.set(x, -2.02, 0.1); santa.add(boot);
+    });
+
+    santa.scale.setScalar(0.92);
+    document.documentElement.classList.add("x3d");
+
+    var start = performance.now();
+    var alive = true;
+    document.addEventListener("visibilitychange", function () {
+      alive = !document.hidden;
+      if (alive && !reduce) { start = performance.now() - t * 1000; loop(); }
+    });
+
+    var t = 0;
+    function frame() {
+      var now = performance.now();
+      t = (now - start) / 1000;
+      santa.position.y = Math.sin(t * 1.6) * 0.05;
+      santa.rotation.y = Math.sin(t * 0.45) * 0.3;
+      santa.rotation.z = Math.sin(t * 0.9) * 0.02;
+      armR.rotation.z = -0.55 + Math.sin(t * 2.6) * 0.42;
+      armR.rotation.x = Math.sin(t * 2.6 + 0.8) * 0.12;
+      armL.rotation.z = 0.4 + Math.sin(t * 1.6) * 0.08;
+      pom.position.y = 1.5 + Math.sin(t * 2.2) * 0.04;
+      renderer.render(scene, cam);
+    }
+
+    function loop() {
+      if (!alive) return;
+      frame();
+      requestAnimationFrame(loop);
+    }
+
+    frame();
+    if (!reduce) requestAnimationFrame(loop);
+  }
+})();
