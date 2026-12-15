@@ -1066,3 +1066,60 @@ html[data-theme="light"] .hero h1{text-shadow:0 0 22px rgba(214,168,74,.22),0 1p
 @media (max-width:560px){
   .sale-text > span:last-child{display:none}
 }
+
+/* =============================================================
+   v8 — product blocks, collapsible rail
+   ============================================================= */
+
+/* product blocks on the main page */
+.prod-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.prod-card{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;
+  padding:26px 24px 24px;border-radius:var(--radius);
+  border:1px solid rgba(243,209,138,.28);
+  background:linear-gradient(180deg,#151d29,#0f141c);
+  box-shadow:0 10px 30px rgba(0,0,0,.42);
+  transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease;
+}
+.prod-card::before{
+  content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  background:linear-gradient(90deg,var(--green),var(--gold) 55%,var(--green));opacity:.85;
+}
+.prod-card:hover{transform:translateY(-3px);border-color:rgba(243,209,138,.55);box-shadow:0 18px 42px rgba(0,0,0,.5)}
+.prod-ico{
+  width:42px;height:42px;border-radius:12px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid rgba(243,209,138,.34);background:rgba(243,209,138,.08);
+}
+.prod-ico svg{width:21px;height:21px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.prod-card h3{font:600 19px/1.3 var(--body);color:#fff;margin:4px 0 0}
+.prod-card p{margin:0;font-size:13.8px;color:var(--muted);line-height:1.65}
+.prod-meta{font:600 10px/1.4 var(--mono)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)!important;opacity:.85}
+.prod-link{
+  margin-top:6px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+  padding:10px 18px;border-radius:999px;
+  border:1px solid rgba(243,209,138,.5);
+  background:linear-gradient(135deg,#22a862,#12703c 58%,#0a4a27);
+  color:#f2fff6;font:600 12.5px/1 var(--ui);
+  box-shadow:0 8px 20px rgba(18,112,60,.24),inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+}
+.prod-link:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(18,112,60,.42);border-color:rgba(243,209,138,.85)}
+.prod-link:active{transform:scale(.97)}
+html[data-theme="light"] .prod-card{background:linear-gradient(180deg,#ffffff,#fbf7ee);border-color:rgba(169,128,58,.34);box-shadow:0 10px 26px rgba(80,62,26,.1)}
+html[data-theme="light"] .prod-card h3{color:#15181e}
+html[data-theme="light"] .prod-card p{color:#4c5361}
+html[data-theme="light"] .prod-meta{color:#8a6428!important}
+html[data-theme="light"] .prod-ico{background:rgba(169,128,58,.1);border-color:rgba(169,128,58,.36)}
+@media (max-width:760px){.prod-grid{grid-template-columns:1fr}}
+
+/* the sidebar gets its own open/close control on every screen */
+@media (min-width:1180px){
+  .menu-btn{display:inline-flex}
+  .rail-head{display:flex}
+  html.rail-collapsed body{padding-left:0}
+  html.rail-collapsed .rail{transform:translateX(-100%)}
+  html.rail-collapsed .xmas{left:0}
+  .xmas{transition:left .34s cubic-bezier(.2,.8,.2,1)}
+  body{transition:padding-left .34s cubic-bezier(.2,.8,.2,1)}
+}
