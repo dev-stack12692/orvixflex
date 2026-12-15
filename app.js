@@ -580,24 +580,27 @@ const DATA = {
     root.classList.add("booted");
     if (bootEl && bootEl.parentNode) bootEl.parentNode.removeChild(bootEl);
   } else {
-    scramble(markEl, "ORVIXFLEX", 620);
-    var p = 0;
+    scramble(markEl, "ORVIXFLEX", 900);
+    /* 3.2s of counted progress: eased 0-99%, then 100% when it lands */
+    var BOOT_MS = 3200;
+    var bootStart = performance.now();
     var ticker = setInterval(function () {
-      p = Math.min(93, p + Math.random() * 10 + 5);
-      setPct(p);
-      if (p >= 93) clearInterval(ticker);
-    }, 70);
+      var t = Math.min(1, (performance.now() - bootStart) / BOOT_MS);
+      var eased = 1 - Math.pow(1 - t, 2.2);
+      setPct(Math.min(99, eased * 100));
+      if (t >= 1) clearInterval(ticker);
+    }, 55);
 
     var ready = Promise.all([
       (doc.fonts && doc.fonts.ready) ? doc.fonts.ready.catch(function () {}) : Promise.resolve(),
-      Promise.race([threeReady, wait(700)]),
-      wait(560)
+      Promise.race([threeReady, wait(1200)])
     ]);
-    Promise.race([ready, wait(900)]).then(function () {
+    Promise.race([ready, wait(BOOT_MS)]).then(function () {
       clearInterval(ticker);
-      endBoot();
+      setTimeout(endBoot, 80);
     });
-    setTimeout(endBoot, 950);
+    /* hard stop: the page is never held by a slow font or a stalled canvas */
+    setTimeout(endBoot, 4200);
   }
 
   /* ---------------------------------------------------------
