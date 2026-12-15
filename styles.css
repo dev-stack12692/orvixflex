@@ -1137,3 +1137,14 @@ html:not(.x3d) .xmas-santa canvas{display:none}
 .xmas-tree path[fill^="url(#xfStar)"]{animation:starPulse 4s ease-in-out infinite;transform-origin:100px 30px}
 @keyframes starPulse{0%,100%{opacity:.85;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.xmas-tree svg,.xmas-tree circle{animation:none}}
+
+/* ---------- marquee stays legible and clear of the festive layer ---------- */
+.ticker{position:relative;isolation:isolate}
+.ticker::before,.ticker::after{
+  content:'';position:absolute;top:0;bottom:0;width:72px;z-index:3;pointer-events:none;
+}
+.ticker::before{left:0;background:linear-gradient(90deg,var(--bg) 12%,rgba(6,8,11,0))}
+.ticker::after{right:0;background:linear-gradient(270deg,var(--bg) 12%,rgba(6,8,11,0))}
+html[data-theme="light"] .ticker{background:#efe8d8}
+html[data-theme="light"] .ticker::before{background:linear-gradient(90deg,#efe8d8 12%,rgba(239,232,216,0))}
+html[data-theme="light"] .ticker::after{background:linear-gradient(270deg,#efe8d8 12%,rgba(239,232,216,0))}
