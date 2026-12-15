@@ -4,7 +4,7 @@
    ============================================================= */
 
 const DATA = {
-  discord: "https://discord.gg/DyBkPZarz3",
+  discord: "https://discord.gg/4harSpfZ39",
   minecraft: [
     { plan: "Starter",  ram: "2GB",  cpu: "70%",   disk: "5GB",   price: 25 },
     { plan: "Basic",    ram: "4GB",  cpu: "100%",  disk: "10GB",  price: 50 },
@@ -666,11 +666,16 @@ const DATA = {
     scene.add(group);
 
     var W = 1.85, H = 0.21, D = 1.15, GAP = 0.145, N = 7;
-    var slabMat = new THREE.MeshStandardMaterial({ color: 0x2b3450, metalness: 0.5, roughness: 0.42 });
-    var postMat = new THREE.MeshStandardMaterial({ color: 0x3b4566, metalness: 0.6, roughness: 0.45 });
+    var slabMat = new THREE.MeshStandardMaterial({
+      color: 0x323e60, metalness: 0.62, roughness: 0.32,
+      emissive: 0x0a1220, emissiveIntensity: 0.75
+    });
+    var postMat = new THREE.MeshStandardMaterial({ color: 0x46527a, metalness: 0.72, roughness: 0.3 });
     var edgeMat = new THREE.LineBasicMaterial({ color: 0xd3c8a8, transparent: true, opacity: 0.5 });
     var accMat = new THREE.LineBasicMaterial({ color: 0xf3d18a, transparent: true, opacity: 0.9 });
     var ledMat = new THREE.MeshBasicMaterial({ color: 0xc02a30 });
+    var ledBase = new THREE.Color(0xc02a30);
+    var ledHot = new THREE.Color(0xf3d18a);
 
     for (var i = 0; i < N; i++) {
       var y = i * (H + GAP);
@@ -713,6 +718,13 @@ const DATA = {
     base.position.y = -0.015;
     group.add(base);
 
+    /* gold floor rings: slow counter-rotation gives the tower presence */
+    var ringMat = new THREE.MeshBasicMaterial({ color: 0xf3d18a, transparent: true, opacity: 0.3 });
+    var ringA = new THREE.Mesh(new THREE.TorusGeometry(W * 0.78, 0.007, 8, 72), ringMat);
+    ringA.rotation.x = Math.PI / 2; ringA.position.y = -0.035; group.add(ringA);
+    var ringB = new THREE.Mesh(new THREE.TorusGeometry(W * 0.98, 0.005, 8, 72), ringMat);
+    ringB.rotation.x = Math.PI / 2; ringB.position.y = -0.05; group.add(ringB);
+
     scene.add(new THREE.AmbientLight(0xffffff, 1.15));
     var key = new THREE.DirectionalLight(0xfff3dc, 3.2);
     key.position.set(5, 9, 7);
@@ -746,6 +758,11 @@ const DATA = {
       curRY += (tRY - curRY) * 0.055;
       group.position.y = Math.sin(clock * 0.5) * 0.03;
       accMat.opacity = 0.55 + 0.45 * (0.5 + 0.5 * Math.sin(clock * 1.6));
+      ledMat.color.copy(ledBase).lerp(ledHot, 0.5 + 0.5 * Math.sin(clock * 2.4));
+      ringA.rotation.z += 0.0055;
+      ringB.rotation.z -= 0.0038;
+      ringMat.opacity = 0.22 + 0.14 * (0.5 + 0.5 * Math.sin(clock * 1.1));
+      group.rotation.y = baseSpin + scrollVal * 0.85 + curRY + Math.sin(clock * 0.22) * 0.16;
       render();
     }
 
@@ -1129,4 +1146,48 @@ const DATA = {
     frame();
     if (!reduce) requestAnimationFrame(loop);
   }
+})();
+
+/* =============================================================
+   Festive balloons: three drifting balloons in the fixed layer.
+   ============================================================= */
+(function () {
+  "use strict";
+  var layer = document.querySelector(".xmas");
+  if (!layer) return;
+
+  var BALLOONS = [
+    { w: 76, top: "15%", left: "4%",  p: 0.2,  sway: 16, c1: "#ffa7b0", c2: "#b0222b", delay: 0 },
+    { w: 58, top: "56%", right: "6%", p: 0.34, sway: 22, c1: "#ffe9c4", c2: "#b98f2e", delay: 1.7 },
+    { w: 66, top: "32%", right: "17%", p: 0.13, sway: 13, c1: "#9fe6c0", c2: "#12703c", delay: 3.2 }
+  ];
+
+  BALLOONS.forEach(function (b, i) {
+    var el = document.createElement("div");
+    el.className = "xmas-el xmas-balloon";
+    el.setAttribute("data-parallax", String(b.p));
+    el.setAttribute("data-sway", String(b.sway));
+    el.style.width = b.w + "px";
+    el.style.top = b.top;
+    if (b.left) el.style.left = b.left;
+    if (b.right) el.style.right = b.right;
+
+    var gid = "bl" + i;
+    el.innerHTML =
+      '<svg viewBox="0 0 80 160" role="presentation" focusable="false">' +
+        '<defs><radialGradient id="' + gid + '" cx="0.34" cy="0.28" r="0.78">' +
+          '<stop offset="0" stop-color="' + b.c1 + '"/><stop offset="0.62" stop-color="' + b.c2 + '"/>' +
+          '<stop offset="1" stop-color="#5d0d14"/>' +
+        '</radialGradient></defs>' +
+        '<path d="M40 88 q10 30 -5 58" fill="none" stroke="rgba(243,209,138,.45)" stroke-width="1.3"/>' +
+        '<ellipse cx="40" cy="46" rx="31" ry="38" fill="url(#' + gid + ')"/>' +
+        '<ellipse cx="28" cy="28" rx="8" ry="12" fill="#ffffff" opacity="0.3"/>' +
+        '<path d="M40 84 l-6 10 h12 z" fill="' + b.c2 + '"/>' +
+      '</svg>';
+
+    layer.appendChild(el);
+    var svg = el.firstChild;
+    svg.style.animation = "balloonFloat " + (11 + i * 1.6) + "s ease-in-out infinite";
+    svg.style.animationDelay = "-" + b.delay + "s";
+  });
 })();
