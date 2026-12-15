@@ -595,10 +595,10 @@ const DATA = {
     var group = new THREE.Group();
     scene.add(group);
 
-    var W = 1.9, H = 0.17, D = 1.15, GAP = 0.115, N = 8;
-    var slabMat = new THREE.MeshStandardMaterial({ color: 0x232a3d, metalness: 0.45, roughness: 0.48 });
-    var postMat = new THREE.MeshStandardMaterial({ color: 0x2e3550, metalness: 0.6, roughness: 0.5 });
-    var edgeMat = new THREE.LineBasicMaterial({ color: 0xb9ae94, transparent: true, opacity: 0.42 });
+    var W = 1.85, H = 0.21, D = 1.15, GAP = 0.145, N = 7;
+    var slabMat = new THREE.MeshStandardMaterial({ color: 0x2b3450, metalness: 0.5, roughness: 0.42 });
+    var postMat = new THREE.MeshStandardMaterial({ color: 0x3b4566, metalness: 0.6, roughness: 0.45 });
+    var edgeMat = new THREE.LineBasicMaterial({ color: 0xd3c8a8, transparent: true, opacity: 0.5 });
     var accMat = new THREE.LineBasicMaterial({ color: 0xf3d18a, transparent: true, opacity: 0.9 });
     var ledMat = new THREE.MeshBasicMaterial({ color: 0xc02a30 });
 
@@ -622,9 +622,12 @@ const DATA = {
       group.add(accent);
 
       if (i % 2 === 0) {
-        var led = new THREE.Mesh(new THREE.BoxGeometry(W * 0.22, 0.016, 0.012), ledMat);
-        led.position.set(-W * 0.32, y + H * 0.5, D / 2 + 0.008);
+        var led = new THREE.Mesh(new THREE.BoxGeometry(W * 0.15, 0.03, 0.02), ledMat);
+        led.position.set(-W * 0.3, y + H * 0.5, D / 2 + 0.012);
         group.add(led);
+        var led2 = new THREE.Mesh(new THREE.BoxGeometry(W * 0.07, 0.03, 0.02), ledMat);
+        led2.position.set(-W * 0.06, y + H * 0.5, D / 2 + 0.012);
+        group.add(led2);
       }
     }
 
